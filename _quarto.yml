@@ -6,6 +6,7 @@ project:
     - scripts/site-analytics.js
     - scripts/data-store.js
     - data/samples/**
+    - data/open.html             # entry page for checkout returns and library links; no analytics (see _store/README.md)
     - llms.txt
     - images/brand/logo-square.png
     - images/brand/apple-touch-icon.png

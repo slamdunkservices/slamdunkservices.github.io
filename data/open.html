@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opening your library – Slam Dunk Data Store</title>
+<script>
+/* The one page that is opened with a secret in its URL: the checkout reference Stripe sends a buyer
+   back with (?session_id=) and the library link a buyer keeps (#t=<token>). It loads no analytics and
+   no third-party script. It moves the secret into sessionStorage for scripts/data-store.js and goes
+   on to the real page with a clean address, replacing itself in the history list.
+   Hand-written and shipped as-is (see `resources` in _quarto.yml); Quarto does not render it. */
+(function () {
+  var url = new URL(window.location.href);
+  var session = url.searchParams.get('session_id');
+  var token = (url.hash.match(/t=([A-Za-z0-9_.-]+)/) || [])[1];
+  var next = session ? 'thanks.html' : 'library.html';
+  try {
+    if (session) window.sessionStorage.setItem('sdb_store_session', session);
+    if (token) window.sessionStorage.setItem('sdb_store_link_token', token);
+  } catch (e) {
+    // Storage is blocked: pass it on in the URL. The page takes it out again as it loads.
+    if (session) next += '?session_id=' + encodeURIComponent(session);
+    else if (token) next += '#t=' + token;
+  }
+  window.location.replace(next);
+})();
+</script>
+</head>
+<body>
+<p>Opening your library… If nothing happens, <a href="library.html">continue to your library</a>.</p>
+</body>
+</html>

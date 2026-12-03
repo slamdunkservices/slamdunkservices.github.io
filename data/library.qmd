@@ -14,6 +14,16 @@ Loading your files…
 
 ::: {data-store-files=""}
 :::
+
+::: {data-store-link="" hidden="hidden"}
+## Your library link
+
+This link opens your library on any device. Keep it somewhere you will find it, and treat it like a password: anyone with the link can download your files.
+
+```{=html}
+<input class="store-keep" data-store-keep type="text" readonly aria-label="Your library link" onclick="this.select()">
+```
+:::
 ::::
 
 Each download link is made fresh when you click it and expires after a few minutes, so open files from this page rather than saving the download address. Season-pass files are replaced in place every morning: same name, more rows.
@@ -31,6 +41,6 @@ On a new device, or lost the link? Enter the email you paid with and the receipt
 </form>
 ```
 
-Bought more than once with different emails? Each email has its own library. [Email us](mailto:slamdunkbettingservices@gmail.com) and we will merge them.
+Bought more than once? Purchases made in this browser are added to the same library, and recovering with any one receipt brings back everything bought with that email. Used different emails? Recover with a receipt from each, one after the other, on the same device and they join up. Stuck? [Email us](mailto:slamdunkbettingservices@gmail.com).
 
 [Browse the store](index.qmd) · [Help](help.qmd)

@@ -5,13 +5,18 @@ static Quarto site, so this is the only compute it needs:
 
     GET  /catalog                        what is for sale right now (prices, seasons)
     POST /checkout  {items: [...]}       price a cart, open a Stripe Checkout Session
-    GET  /claim?session_id=cs_...        after Stripe redirects back to /data/thanks.html;
-                                         returns the buyer's library token
+    POST /claim    {session_id}          after Stripe redirects back to /data/open.html;
+                                         returns the buyer's library token. Works for
+                                         CLAIM_HOURS after the payment, then only /recover does
     POST /recover  {email, receipt}      the same token from the email and the receipt
                                          number on the buyer's Stripe receipt
-    GET  /library?t=<token>              files this buyer may download (JSON)
-    GET  /download?t=<token>&f=<path>    302 to a short-lived signed URL for one file
+    POST /merge    {tokens: [...]}       one token for the libraries of several
+    GET  /library                        files this buyer may download (JSON)
+    POST /download {f: <path>}           {url}: a short-lived signed URL for one file
     GET  /healthz
+
+/library and /download take the token as ``Authorization: Bearer <token>``. Tokens and
+checkout references never travel in a URL, so they stay out of request logs.
 
 How the pieces fit
 
@@ -23,7 +28,7 @@ How the pieces fit
               sdb_<league>_<dataset>_season    any one completed season
               sdb_<league>_all_pass / _all_season   every dataset, one season
               sdb_<league>_archive             every dataset, every completed season
-            Created by _store/stripe_sync.py from _store/catalog.yml.
+            Created by _store/stripe_sync.py from _store/pricing.toml.
   Cart      A cart item is {league, dataset, season}; dataset may be "all", season may
             be "archive". The price is always looked up here, never taken from the page.
   Grants    What a paid checkout unlocks is written on the Checkout Session itself as
@@ -31,9 +36,19 @@ How the pieces fit
             "*" allowed for the dataset. A file is downloadable when its folder matches
             a grant of one of the buyer's paid, unrefunded sessions. Nothing is stored
             here, so there is no database and nothing to back up.
+  Tokens    A library token names one or more Stripe customers and when it was issued,
+            signed with TOKEN_SECRET. Every checkout makes a new Stripe customer, so a
+            second purchase is added to the first by proof, never by email alone: /claim
+            and /recover add the libraries of a token sent along as Authorization, and
+            /recover returns every purchase under the email its receipt was sent to.
+            To cancel one buyer's links (a leaked link), set metadata
+            ``sdb_tokens_after`` on their Stripe customer to a time (unix seconds or ISO,
+            e.g. 2026-12-03T18:30:00Z): tokens issued before it stop working and the
+            buyer gets a new one through /recover.
 
 Cost guards (see deploy.sh): the bucket is private; files leave only through signed
-URLs that expire in SIGNED_URL_MINUTES; downloads are throttled per buyer; the service
+URLs that expire in SIGNED_URL_MINUTES; downloads are throttled per buyer; checkout,
+claim and recover are limited per caller address (and recover per email); the service
 runs with a low --max-instances; BLOCKED_CUSTOMERS cuts off a shared library link.
 
 Environment
@@ -42,7 +57,9 @@ Environment
     TOKEN_SECRET          random string that signs library tokens (Secret Manager)
     BUCKET                bucket holding files/ (default sdbs_datastore)
     SITE_URL              where Stripe sends the buyer back (default https://slamdunk.bet)
-    ALLOWED_ORIGINS       comma-separated origins for CORS
+    ALLOWED_ORIGINS       comma-separated origins for CORS (default: SITE_URL's own;
+                          add http://localhost:4321 only on a test deployment)
+    CLAIM_HOURS           how long after payment /claim honors a checkout (default 24)
     AUTOMATIC_TAX         "1" turns on Stripe Tax at checkout (off by default)
     SIGNED_URL_MINUTES    default 5
     DOWNLOADS_PER_HOUR    per buyer per instance, default 40
@@ -54,11 +71,14 @@ import base64
 import fnmatch
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
 import re
+import sys
 import time
-from datetime import timedelta
+import traceback
+from datetime import datetime, timedelta, timezone
 
 import functions_framework
 import google.auth
@@ -71,18 +91,28 @@ FILES_PREFIX = "files/"
 SITE_URL = os.environ.get("SITE_URL", "https://slamdunk.bet").rstrip("/")
 ALLOWED_ORIGINS = {
     o.strip() for o in os.environ.get(
-        "ALLOWED_ORIGINS", "https://slamdunk.bet,http://localhost:4321").split(",") if o.strip()
+        "ALLOWED_ORIGINS", "https://slamdunk.bet").split(",") if o.strip()
 }
 AUTOMATIC_TAX = os.environ.get("AUTOMATIC_TAX", "") == "1"
 SIGNED_URL_MINUTES = int(os.environ.get("SIGNED_URL_MINUTES", "5"))
 DOWNLOADS_PER_HOUR = int(os.environ.get("DOWNLOADS_PER_HOUR", "40"))
 BLOCKED = {c.strip() for c in os.environ.get("BLOCKED_CUSTOMERS", "").split(",") if c.strip()}
+CLAIM_HOURS = int(os.environ.get("CLAIM_HOURS", "24"))
 TOKEN_DAYS = 400          # a season pass outlives the season; entitlement is rechecked anyway
+MAX_TOKEN_CUSTOMERS = 20  # purchases one library token can hold
 MAX_CART_ITEMS = 60
+# Tries per hour, per instance. Generous for a person, useless for a guesser: a receipt
+# number has 10^8 values and one email gets RECOVER_PER_EMAIL tries an hour.
+CHECKOUT_PER_IP = 30
+CLAIM_PER_IP = 30
+RECOVER_PER_IP = 10
+RECOVER_PER_EMAIL = 5
+RECOVER_PER_INSTANCE = 300
 SEGMENT = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 SEGMENT_RE = re.compile(rf"^{SEGMENT}$")
 GRANT_RE = re.compile(rf"^{SEGMENT}/{SEGMENT}/(?:{SEGMENT}|\*)$")
 SESSION_RE = re.compile(r"^cs_(test|live)_[A-Za-z0-9]{10,}$")
+CUSTOMER_RE = re.compile(r"^cus_[A-Za-z0-9]{4,}$")
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}$")
 LOOKUP_RE = re.compile(rf"^sdb_({SEGMENT})_({SEGMENT})_(pass|season)$|^sdb_({SEGMENT})_(archive)$")
 
@@ -92,6 +122,7 @@ stripe.max_network_retries = 1
 _storage = None
 _cache: dict[str, tuple[float, object]] = {}
 _downloads: dict[str, list[float]] = {}
+_hits: dict[str, list[float]] = {}
 
 
 class Refused(Exception):
@@ -131,30 +162,134 @@ def _secret() -> bytes:
     return secret.encode()
 
 
-def make_token(customer: str, now: float | None = None) -> str:
-    issued = time.time() if now is None else now
-    body = f"{customer}.{int(issued + TOKEN_DAYS * 86400)}".encode()
+def make_token(customers, now: float | None = None) -> str:
+    """Sign a library token for one Stripe customer id, or a list of them."""
+    if isinstance(customers, str):
+        customers = [customers]
+    customers = list(dict.fromkeys(customers))[:MAX_TOKEN_CUSTOMERS]
+    if not customers or not all(CUSTOMER_RE.match(c) for c in customers):
+        raise Refused(409, "That purchase has no customer attached. Email us with your receipt.")
+    issued = int(time.time() if now is None else now)
+    body = f"{','.join(customers)}.{issued}.{issued + TOKEN_DAYS * 86400}".encode()
     sig = hmac.new(_secret(), body, hashlib.sha256).digest()
     return f"{_b64(body)}.{_b64(sig)}"
 
 
-def read_token(token: str, now: float | None = None) -> str:
+def read_token(token: str, now: float | None = None) -> tuple[list[str], int]:
+    """(customers, issued) of a token with a good signature that has not expired."""
     try:
         body_b64, sig_b64 = token.split(".")
         body = _unb64(body_b64)
         good = hmac.new(_secret(), body, hashlib.sha256).digest()
         if not hmac.compare_digest(good, _unb64(sig_b64)):
             raise ValueError
-        customer, exp = body.decode().rsplit(".", 1)
+        ids, issued, exp = body.decode().rsplit(".", 2)
+        customers = ids.split(",")
+        if not all(CUSTOMER_RE.match(c) for c in customers):
+            raise ValueError
         if int(exp) < (time.time() if now is None else now):
             raise Refused(401, "This library link has expired. Recover it with your receipt.")
+        issued = int(issued)
     except Refused:
         raise
     except Exception:
         raise Refused(401, "That library link is not valid.") from None
-    if customer in BLOCKED:
+    customers = [c for c in customers if c not in BLOCKED]
+    if not customers:
         raise Refused(403, "This library is on hold. Email us and we will sort it out.")
-    return customer
+    return customers, issued
+
+
+def _when(raw) -> int:
+    """Unix seconds from ``sdb_tokens_after``: digits, or an ISO time (UTC unless it says otherwise)."""
+    raw = str(raw or "").strip()
+    if not raw:
+        return 0
+    if raw.isdigit():
+        return int(raw)
+    try:
+        when = datetime.fromisoformat(raw)
+    except ValueError:
+        return 0
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    return int(when.timestamp())
+
+
+def revoked_before(customer: str) -> float:
+    """Tokens this buyer was issued before this time no longer work (0 = none revoked)."""
+    def build():
+        try:
+            found = stripe.Customer.retrieve(customer)
+        except stripe.error.InvalidRequestError:
+            return float("inf")
+        if found.get("deleted"):
+            return float("inf")
+        return _when((found.get("metadata") or {}).get("sdb_tokens_after"))
+    return _cached(f"revoked:{customer}", 60, build)
+
+
+def active_customers(customers: list[str], issued: int) -> list[str]:
+    live = [c for c in customers if revoked_before(c) <= issued]
+    if not live:
+        raise Refused(401, "This library link was replaced. Recover your library with your receipt.")
+    return live
+
+
+def bearer(request) -> str:
+    header = request.headers.get("Authorization", "")
+    return header[7:].strip() if header[:7].lower() == "bearer " else ""
+
+
+def library_of(request) -> list[str]:
+    """The customers whose files this request may read."""
+    return active_customers(*read_token(bearer(request)))
+
+
+def held(tokens: list) -> list[str]:
+    """Customers of every token in the list that still works; bad ones are skipped."""
+    customers: list[str] = []
+    for token in tokens:
+        if not isinstance(token, str) or not token:
+            continue
+        try:
+            customers.extend(active_customers(*read_token(token)))
+        except Refused:
+            continue
+    return customers
+
+
+# ---------- rate limits ----------
+
+def client_key(request) -> str:
+    """Caller address for rate limits. Cloud Run appends the address it saw as the last
+    X-Forwarded-For entry (earlier entries are whatever the caller sent). IPv6 callers
+    are grouped by /64, the block one subscriber is usually handed."""
+    raw = request.headers.get("X-Forwarded-For", "").split(",")[-1].strip()
+    raw = raw or (getattr(request, "remote_addr", "") or "")
+    try:
+        ip = ipaddress.ip_address(raw)
+    except ValueError:
+        return "unknown"
+    if ip.version == 6:
+        return str(ipaddress.ip_network(f"{ip}/64", strict=False).network_address)
+    return str(ip)
+
+
+def limit(bucket: str, key: str, per_hour: int) -> None:
+    now = time.time()
+    name = f"{bucket}:{key}"
+    recent = [t for t in _hits.get(name, []) if now - t < 3600]
+    if len(recent) >= per_hour:
+        _hits[name] = recent
+        raise Refused(429, "Too many tries from here. Wait an hour, or email us and we will sort it out.")
+    recent.append(now)
+    _hits[name] = recent
+    if len(_hits) > 5000:                       # an instance never grows without bound
+        for k in [k for k, v in _hits.items() if not v or now - v[-1] >= 3600]:
+            _hits.pop(k, None)
+        for k in sorted(_hits, key=lambda k: _hits[k][-1])[:max(0, len(_hits) - 2500)]:
+            _hits.pop(k, None)
 
 
 # ---------- grants ----------
@@ -349,7 +484,7 @@ def create_checkout(items: list, origin: str) -> str:
     params = dict(
         mode="payment", line_items=lines, customer_creation="always",
         allow_promotion_codes=True, metadata=pack_grants(grants),
-        success_url=f"{site}/data/thanks.html?session_id={{CHECKOUT_SESSION_ID}}",
+        success_url=f"{site}/data/open.html?session_id={{CHECKOUT_SESSION_ID}}",
         cancel_url=f"{site}/data/cart.html",
         custom_text={"submit": {"message": summary[:1150]}},
         payment_intent_data={"description": ("Slam Dunk data: " + "; ".join(labels))[:900]},
@@ -420,8 +555,12 @@ def customer_grants(customer: str) -> list[str]:
     return _cached(f"grants:{customer}", 60, build)
 
 
-def claim(session_id: str) -> str:
-    if not SESSION_RE.match(session_id or ""):
+def grants_of(customers: list[str]) -> list[str]:
+    return sorted({g for c in customers for g in customer_grants(c)})
+
+
+def claim(session_id: str, now: float | None = None) -> str:
+    if not isinstance(session_id, str) or not SESSION_RE.match(session_id):
         raise Refused(400, "That checkout reference does not look right.")
     try:
         session = stripe.checkout.Session.retrieve(
@@ -430,6 +569,14 @@ def claim(session_id: str) -> str:
         raise Refused(404, "We could not find that checkout.") from None
     if not _session_paid(session):
         raise Refused(402, "That checkout has not been paid.")
+    # A checkout reference sits in the buyer's address bar and history; it stops being
+    # a key to the library a day after the payment. The receipt keeps working.
+    intent = session.get("payment_intent")
+    charge = intent.get("latest_charge") if isinstance(intent, dict) else None
+    paid_at = (charge.get("created") if isinstance(charge, dict) else None) or session.get("created") or 0
+    if (time.time() if now is None else now) - int(paid_at) > CLAIM_HOURS * 3600:
+        raise Refused(410, "This checkout link has expired. Recover your library with the "
+                           "email you paid with and the receipt number on your Stripe receipt.")
     customer = session.get("customer")
     if not customer:
         raise Refused(409, "That checkout has no customer attached. Email us with your receipt.")
@@ -438,17 +585,40 @@ def claim(session_id: str) -> str:
     return customer
 
 
-def recover(email: str, receipt: str) -> str:
-    """The receipt number on a Stripe receipt, plus the email it was sent to."""
-    email = (email or "").strip().lower()
-    receipt = (receipt or "").strip().lstrip("#")
+def customers_by_email(email: str) -> list[dict]:
+    """Stripe customers with this email, whatever its capitalization. The list filter is
+    exact and case-sensitive, so try the email as typed and lowercased, then Search, which
+    ignores case but can trail a new purchase by a minute."""
+    found: dict[str, dict] = {}
+    for variant in dict.fromkeys([email, email.lower()]):
+        for cust in stripe.Customer.list(email=variant, limit=MAX_TOKEN_CUSTOMERS)["data"]:
+            found.setdefault(cust["id"], cust)
+    if len(found) < MAX_TOKEN_CUSTOMERS:
+        quoted = email.replace("\\", "\\\\").replace('"', '\\"')
+        try:
+            for cust in stripe.Customer.search(query=f'email:"{quoted}"', limit=MAX_TOKEN_CUSTOMERS)["data"]:
+                if (cust.get("email") or "").lower() == email.lower():
+                    found.setdefault(cust["id"], cust)
+        except stripe.error.StripeError:
+            pass                                  # Search is a bonus; the list results stand
+    return list(found.values())[:MAX_TOKEN_CUSTOMERS]
+
+
+def recover(email: str, receipt: str, caller: str = "unknown") -> list[str]:
+    """The receipt number on a Stripe receipt, plus the email it was sent to. The number
+    only ever goes to that inbox, so a match unlocks every purchase under the email."""
+    email = email.strip() if isinstance(email, str) else ""
+    receipt = receipt.strip().lstrip("#") if isinstance(receipt, str) else ""
     if not EMAIL_RE.match(email) or not re.fullmatch(r"[0-9]{4}-[0-9]{4}", receipt):
         raise Refused(400, "Enter the email you paid with and the receipt number (1234-5678).")
-    time.sleep(0.4)                               # slows guessing; never a hot path
-    for cust in stripe.Customer.list(email=email, limit=20).auto_paging_iter():
-        for charge in stripe.Charge.list(customer=cust["id"], limit=100).auto_paging_iter():
+    limit("recover-ip", caller, RECOVER_PER_IP)
+    limit("recover-email", hashlib.sha256(email.lower().encode()).hexdigest()[:16], RECOVER_PER_EMAIL)
+    limit("recover-all", "all", RECOVER_PER_INSTANCE)
+    customers = [c["id"] for c in customers_by_email(email)]
+    for customer in customers:
+        for charge in stripe.Charge.list(customer=customer, limit=100).auto_paging_iter():
             if charge.get("paid") and charge.get("receipt_number") == receipt:
-                return cust["id"]
+                return [customer] + [c for c in customers if c != customer]
     raise Refused(404, "No purchase matches that email and receipt number.")
 
 
@@ -460,7 +630,7 @@ def _respond(request, payload: dict, status: int = 200, cache: str = "no-store")
                "Vary": "Origin", "X-Robots-Tag": "noindex"}
     if origin in ALLOWED_ORIGINS:
         headers["Access-Control-Allow-Origin"] = origin
-        headers["Access-Control-Allow-Headers"] = "Content-Type"
+        headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
         headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
         headers["Access-Control-Max-Age"] = "3600"
     return (json.dumps(payload), status, headers)
@@ -480,39 +650,53 @@ def store(request):
         if route == "catalog" and request.method == "GET":
             return _respond(request, catalog(), cache="public, max-age=300")
 
+        body = (request.get_json(silent=True) or {}) if request.method == "POST" else {}
+        if not isinstance(body, dict):
+            body = {}
+        caller = client_key(request)
+
         if route == "checkout" and request.method == "POST":
-            body = request.get_json(silent=True) or {}
+            limit("checkout", caller, CHECKOUT_PER_IP)
             url = create_checkout(body.get("items"), request.headers.get("Origin", ""))
             return _respond(request, {"url": url})
 
-        if route == "claim" and request.method == "GET":
-            customer = claim(request.args.get("session_id", ""))
-            return _respond(request, {"token": make_token(customer)})
+        if route == "claim" and request.method == "POST":
+            limit("claim", caller, CLAIM_PER_IP)
+            customer = claim(body.get("session_id", ""))
+            return _respond(request, {"token": make_token([customer] + held([bearer(request)]))})
 
         if route == "recover" and request.method == "POST":
-            body = request.get_json(silent=True) or {}
-            customer = recover(body.get("email", ""), body.get("receipt", ""))
-            return _respond(request, {"token": make_token(customer)})
+            customers = recover(body.get("email", ""), body.get("receipt", ""), caller)
+            return _respond(request, {"token": make_token(customers + held([bearer(request)]))})
+
+        if route == "merge" and request.method == "POST":
+            limit("claim", caller, CLAIM_PER_IP)
+            tokens = body.get("tokens")
+            customers = held(tokens[:5] if isinstance(tokens, list) else [])
+            if not customers:
+                raise Refused(401, "That library link is not valid.")
+            return _respond(request, {"token": make_token(customers)})
 
         if route == "library" and request.method == "GET":
-            customer = read_token(request.args.get("t", ""))
-            grants = customer_grants(customer)
+            grants = grants_of(library_of(request))
             files = [f for f in all_files() if allowed(FILES_PREFIX + f["path"], grants)]
             files.sort(key=lambda f: (f["league"], f["season"], f["dataset"], f["name"]))
             return _respond(request, {"grants": grants, "files": files})
 
-        if route == "download" and request.method == "GET":
-            customer = read_token(request.args.get("t", ""))
-            path = request.args.get("f", "")
+        if route == "download" and request.method == "POST":
+            customers = library_of(request)
+            path = body.get("f", "")
             known = {f["path"] for f in all_files()}
-            if path not in known or not allowed(FILES_PREFIX + path, customer_grants(customer)):
+            if path not in known or not allowed(FILES_PREFIX + path, grants_of(customers)):
                 raise Refused(404, "That file is not in your library.")
-            throttle(customer)
-            return ("", 302, {"Location": signed_url(path), "Cache-Control": "no-store",
-                              "Referrer-Policy": "no-referrer"})
+            throttle(min(customers))
+            return _respond(request, {"url": signed_url(path)})
 
         raise Refused(404, "Not found.")
     except Refused as err:
         return _respond(request, {"error": err.message}, err.status)
     except stripe.error.StripeError:
         return _respond(request, {"error": "The payment system did not answer. Try again in a minute."}, 502)
+    except Exception:                             # answer in JSON with CORS headers, log the cause
+        traceback.print_exc(file=sys.stderr)
+        return _respond(request, {"error": "Something went wrong on our side. Try again in a minute."}, 500)

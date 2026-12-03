@@ -16,6 +16,15 @@ Everything behind `/data/`: the price list, the catalog snapshot the pages are g
 
 Nothing stores customer data on our side. What a purchase unlocks is written on the Stripe Checkout Session as metadata (`g0`, `g1`, ...: `<league>/<season>/<dataset>` folders); the function reads it back from Stripe each time a buyer opens their library.
 
+## How a buyer is recognized
+
+- **Library token.** Signed by the function, names one or more Stripe customers, lasts 400 days. The browser keeps it in localStorage and sends it only as an `Authorization: Bearer` header, so it is never in a URL the server logs. The link a buyer keeps (`open.html#t=<token>`) carries it in the fragment.
+- **Checkout reference.** Stripe sends the buyer back to `open.html?session_id=...`, and the function honors it for `CLAIM_HOURS` (24) after the payment. After that only the receipt works.
+- **`data/open.html`** is the only page opened with either secret in its URL. It is a bare hand-written file with no analytics (shipped through `resources`, never rendered): it moves the secret to sessionStorage and loads `thanks.html` or `library.html` with a clean address. Keep analytics and third-party scripts off it.
+- **Receipt.** Email plus the receipt number on the Stripe receipt, any capitalization of the email. The number only goes to that inbox, so a match returns every purchase under the email.
+- **More than one purchase.** Every checkout creates a new Stripe customer. A browser that already holds a token sends it when it claims or recovers another purchase and gets one token for both. Purchases are never joined on the email alone: the email typed at checkout is not verified.
+- **Limits.** Per caller address and hour: 30 checkouts, 30 claims, 10 recover tries; 5 recover tries per email; all per instance (`main.py`, top of file). The caller address is the last `X-Forwarded-For` entry, which is what Cloud Run appends; confirm that on the first test deployment (two different networks should not share a limit).
+
 ## Routine jobs
 
 **Rebuild the pages** after the catalog or prices change:
@@ -31,7 +40,9 @@ CARDS_TSV=_scripts/store/cards.tsv _scripts/og-cards/build.sh
 
 **Add a dataset.** Add it in the jobs repo (a `Dataset` spec and its `build`), run the backfill and `describe`, add its name and blurb under `[datasets]` and a price under each league in `pricing.toml`, sync Stripe, rebuild.
 
-**Cut off a shared library link.** Add the Stripe customer id to `BLOCKED_CUSTOMERS` on the Cloud Run service (`gcloud run services update datastore-fulfill --update-env-vars BLOCKED_CUSTOMERS=cus_...`). A refund or a dispute removes access on its own.
+**Replace a leaked library link.** In Stripe, open the buyer's customer and add metadata `sdb_tokens_after` with the current time (unix seconds, or ISO like `2026-12-03T18:30:00Z`; a time in the future locks the buyer out until then). Every link issued before that time stops working within a minute, and the buyer gets a fresh one by recovering with their receipt. A buyer with several purchases has one Stripe customer per purchase; set it on each.
+
+**Cut off a buyer.** Add the Stripe customer id to `BLOCKED_CUSTOMERS` on the Cloud Run service (`gcloud run services update datastore-fulfill --update-env-vars BLOCKED_CUSTOMERS=cus_...`). A refund or a dispute removes access on its own.
 
 ## First-time setup
 

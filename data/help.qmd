@@ -42,7 +42,7 @@ The **complete set** is every dataset for one league and season. The **complete 
 
 Lost the link? [Recover your library](library.qmd) with the email you paid with and the receipt number on your Stripe receipt.
 
-Want to script it? The library link is all a script needs: fetch the file list, follow each download link. Season-pass files keep the same path all season, so a daily job stays one line long.
+Want to script it? The token at the end of your library link (everything after `#t=`) is all a script needs: send it as a bearer token to list your files and to ask for each download link. Season-pass files keep the same path all season, so a daily job stays short.
 
 ## License {#license}
 

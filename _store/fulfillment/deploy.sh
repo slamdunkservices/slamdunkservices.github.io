@@ -18,7 +18,9 @@
 #   - soft delete off, no versioning: a daily-overwritten file is stored once, not eight times
 #   - --max-instances 2, 256 MB, scale to zero: idle cost is zero, and Cloud Run's free tier
 #     (2M requests a month) is far above anything a store this size sends
-#   - downloads throttled per buyer in main.py (DOWNLOADS_PER_HOUR)
+#   - downloads throttled per buyer in main.py (DOWNLOADS_PER_HOUR); checkout, claim and
+#     recover limited per caller address, and recover per email, so nobody can spend the
+#     Stripe API allowance or guess receipt numbers
 # Egress is the only cost that scales with use: about $0.12 per GB downloaded. A full
 # season of every file for one league is tens of MB compressed.
 set -eu
@@ -29,7 +31,9 @@ BUCKET="${BUCKET:-sdbs_datastore}"
 SERVICE="${SERVICE:-datastore-fulfill}"
 SA_NAME="datastore-fulfill"
 SA="$SA_NAME@$PROJECT.iam.gserviceaccount.com"
-ORIGINS="${ALLOWED_ORIGINS:-https://slamdunk.bet,http://localhost:4321}"
+# Production answers the live site only. For a test deployment that the local preview should reach:
+#   ALLOWED_ORIGINS=https://slamdunk.bet,http://localhost:4321 SERVICE=datastore-fulfill-test deploy.sh deploy
+ORIGINS="${ALLOWED_ORIGINS:-https://slamdunk.bet}"
 here="$(cd "$(dirname "$0")" && pwd)"
 
 setup() {
@@ -81,7 +85,7 @@ deploy() {
     --set-secrets "STRIPE_API_KEY=stripe-datastore-key:latest,TOKEN_SECRET=datastore-token-secret:latest"
   url="$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format 'value(status.url)')"
   echo "deployed: $url"
-  echo "put that URL in _store/catalog.yml (store.api) and rebuild the store pages."
+  echo "put that URL in _store/pricing.toml ([store] api) and rebuild the store pages."
 }
 
 status() {

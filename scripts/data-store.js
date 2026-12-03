@@ -6,13 +6,22 @@
  *
  *   any /data/ page     "Add" buttons ([data-store-add]) put {league, dataset, season} in the cart
  *   /data/cart.html     the cart, with the total and the Stripe checkout button
- *   /data/thanks.html   ?session_id=cs_...  trades the paid checkout for a library token
- *   /data/library.html  #t=<token>  lists the files that token unlocks and downloads them
+ *   /data/open.html     where Stripe sends a buyer back (?session_id=cs_...) and where a library link
+ *                       points (#t=<token>): keeps the secret, goes on to one of the two pages below
+ *   /data/thanks.html   trades the paid checkout for a library token
+ *   /data/library.html  lists the files the token unlocks and downloads them
  *   recover form        email + receipt number -> the same token
  *
  * Prices shown here are for display. The server prices the cart again from Stripe at checkout,
- * so editing this page changes nothing a buyer pays. The library token lives in the URL fragment
- * (never sent to a server by the browser, never in analytics) and in localStorage.
+ * so editing this page changes nothing a buyer pays.
+ *
+ * Where the secrets go. The checkout reference and the library token arrive in the URL of
+ * data/open.html, a bare page with no analytics on it, which moves them to sessionStorage and loads the
+ * real page with a clean address. So neither reaches analytics or stays in the history list. (A link
+ * that lands on thanks.html or library.html directly still works: the URL is cleaned here.) The token is kept
+ * in localStorage and sent to the server only as an Authorization header, never in a URL. A browser
+ * that already holds a token sends it along when it claims or recovers another purchase, and the server
+ * answers with one token for both.
  */
 (function () {
   'use strict';
@@ -24,6 +33,8 @@
   try { STORE = pricesNode ? JSON.parse(pricesNode.textContent) : {}; } catch (e) { STORE = {}; }
   var TOKEN_KEY = 'sdb_store_token';
   var CART_KEY = 'sdb_store_cart';
+  var SESSION_KEY = 'sdb_store_session';        // set by data/open.html
+  var LINK_TOKEN_KEY = 'sdb_store_link_token';  // set by data/open.html
   var root = document.querySelector('[data-store-view]');
   var view = root ? root.getAttribute('data-store-view') : '';
 
@@ -44,7 +55,45 @@
   }
 
   function write(key, value) {
-    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ }
+    try { window.localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; /* private mode */ }
+  }
+
+  // One-time values data/open.html moved out of the URL. If the buyer did not come through it (or
+  // storage is blocked), read them from the URL here and clean the URL now.
+  function fromUrl(key, pick, strip) {
+    var value = '';
+    try { value = window.sessionStorage.getItem(key) || ''; } catch (e) { /* storage blocked */ }
+    if (value) return value;
+    try {
+      var url = new URL(window.location.href);
+      value = pick(url) || '';
+      if (value) {
+        strip(url);
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      }
+    } catch (e) { /* very old browser: nothing to clean */ }
+    return value;
+  }
+
+  function forget(key) {
+    try { window.sessionStorage.removeItem(key); } catch (e) { /* storage blocked */ }
+  }
+
+  function post(body, token) {
+    var headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    return { method: 'POST', headers: headers, body: JSON.stringify(body) };
+  }
+
+  // The link a buyer keeps. The token rides in the fragment, which browsers never send to a server.
+  function libraryLink(token) {
+    return pageUrl('open.html#t=' + token);
+  }
+
+  // Keep the token on this device. Returns where to send the buyer: the plain library page when the
+  // token was stored, the full link when storage is blocked.
+  function keep(token) {
+    return write(TOKEN_KEY, token) ? pageUrl('library.html') : libraryLink(token);
   }
 
   function status(message, kind) {
@@ -261,11 +310,7 @@
     pay.addEventListener('click', function () {
       pay.disabled = true;
       status('Opening secure checkout…');
-      call('/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: items })
-      }).then(function (body) {
+      call('/checkout', post({ items: items })).then(function (body) {
         if (window.gtag) window.gtag('event', 'data_begin_checkout', { value: total(items), currency: 'USD' });
         window.location.href = body.url;
       }).catch(function (err) {
@@ -278,33 +323,61 @@
 
   // ---------- thanks: checkout -> token ----------
 
+  function showClaimed(token, href) {
+    var done = root.querySelector('[data-store-claimed]');
+    if (done) done.hidden = false;
+    var link = root.querySelector('[data-store-library-link]');
+    if (link) link.href = href;
+    var field = root.querySelector('[data-store-keep]');
+    if (field) field.value = libraryLink(token);
+  }
+
   function thanks() {
-    var session = new URLSearchParams(window.location.search).get('session_id');
+    var session = fromUrl(SESSION_KEY,
+      function (url) { return url.searchParams.get('session_id'); },
+      function (url) { url.searchParams.delete('session_id'); });
+    var had = read(TOKEN_KEY, '');
     if (!session) {
+      if (had) {            // this page reloaded after the purchase was already confirmed here
+        status('');
+        showClaimed(had, pageUrl('library.html'));
+        return;
+      }
       status('No checkout reference on this page. If you just paid, use the link Stripe sent you back with, or recover your library below.', 'warn');
       return;
     }
     status('Confirming your purchase…');
-    call('/claim?session_id=' + encodeURIComponent(session)).then(function (body) {
-      write(TOKEN_KEY, body.token);
+    call('/claim', post({ session_id: session }, had)).then(function (body) {
+      forget(SESSION_KEY);
+      var href = keep(body.token);
       write(CART_KEY, []);
       status('');
-      var href = pageUrl('library.html#t=' + body.token);
-      var done = root.querySelector('[data-store-claimed]');
-      if (done) done.hidden = false;
-      var link = root.querySelector('[data-store-library-link]');
-      if (link) link.href = href;
-      var keep = root.querySelector('[data-store-keep]');
-      if (keep) keep.value = href;
+      showClaimed(body.token, href);
       if (window.gtag) window.gtag('event', 'data_purchase_claimed');
     }).catch(function (err) { status(err.message, 'warn'); });
   }
 
   // ---------- library: token -> files ----------
 
+  function download(token, file, button) {
+    button.disabled = true;
+    call('/download', post({ f: file.path }, token)).then(function (body) {
+      button.disabled = false;
+      status('');
+      window.location.href = body.url;   // a signed URL that answers as an attachment: the page stays put
+    }).catch(function (err) {
+      button.disabled = false;
+      status(err.message, 'warn');
+    });
+  }
+
   function paintFiles(token, body) {
     var list = root.querySelector('[data-store-files]');
     list.textContent = '';
+    var link = root.querySelector('[data-store-link]');
+    if (link) link.hidden = false;
+    var field = root.querySelector('[data-store-keep]');
+    if (field) field.value = libraryLink(token);
     if (!body.files.length) {
       status('Your purchase is confirmed and its files are not posted yet. In-season files appear after the next morning build. Nothing after a full day? Email us.', 'warn');
       return;
@@ -317,9 +390,10 @@
     });
     Object.keys(groups).sort().reverse().forEach(function (key) {
       var rows = groups[key].map(function (f) {
-        var href = API + '/download?t=' + encodeURIComponent(token) + '&f=' + encodeURIComponent(f.path);
+        var get = el('button', { type: 'button', class: 'btn btn-link p-0 store-file', text: f.name });
+        get.addEventListener('click', function () { download(token, f, get); });
         return el('tr', {}, [
-          el('td', {}, [el('a', { href: href, rel: 'nofollow', class: 'store-file', text: f.name })]),
+          el('td', {}, [get]),
           el('td', { text: f.dataset.replace(/-/g, ' ') }),
           el('td', { class: 'num', text: size(f.bytes) }),
           el('td', { text: f.updated ? f.updated.slice(0, 10) : '' })
@@ -336,18 +410,32 @@
     });
   }
 
+  function openLibrary(token) {
+    call('/library', { headers: { Authorization: 'Bearer ' + token } }).then(function (body) {
+      write(TOKEN_KEY, token);
+      paintFiles(token, body);
+    }).catch(function (err) { status(err.message, 'warn'); });
+  }
+
   function library() {
-    var fromHash = (window.location.hash.match(/t=([A-Za-z0-9_.-]+)/) || [])[1];
-    var token = fromHash || read(TOKEN_KEY, '');
-    if (!token) {
+    var linked = fromUrl(LINK_TOKEN_KEY,
+      function (url) { return (url.hash.match(/t=([A-Za-z0-9_.-]+)/) || [])[1]; },
+      function (url) { url.hash = ''; });
+    forget(LINK_TOKEN_KEY);
+    var stored = read(TOKEN_KEY, '');
+    if (!linked && !stored) {
       status('No library on this device yet. Open the link from your purchase, or recover it with your receipt below.', 'warn');
       return;
     }
     status('Loading your files…');
-    call('/library?t=' + encodeURIComponent(token)).then(function (body) {
-      write(TOKEN_KEY, token);
-      paintFiles(token, body);
-    }).catch(function (err) { status(err.message, 'warn'); });
+    if (linked && stored && linked !== stored) {
+      // A link for one purchase opened on a device that already holds another: keep both.
+      call('/merge', post({ tokens: [linked, stored] })).then(function (body) {
+        openLibrary(body.token);
+      }).catch(function () { openLibrary(linked); });
+      return;
+    }
+    openLibrary(linked || stored);
   }
 
   // ---------- recover: email + receipt -> token ----------
@@ -359,14 +447,18 @@
       event.preventDefault();
       var out = form.querySelector('[data-store-recover-status]');
       out.textContent = 'Checking…';
-      call('/recover', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: form.elements.email.value, receipt: form.elements.receipt.value })
-      }).then(function (body) {
-        write(TOKEN_KEY, body.token);
-        window.location.href = pageUrl('library.html#t=' + body.token);
-        if (view === 'library') window.location.reload();
+      call('/recover', post(
+        { email: form.elements.email.value, receipt: form.elements.receipt.value },
+        read(TOKEN_KEY, '')
+      )).then(function (body) {
+        var href = keep(body.token);
+        if (view !== 'library') {
+          window.location.href = href;
+          return;
+        }
+        // Already on the library page. A changed fragment alone does not reload it, so reload either way.
+        if (href !== pageUrl('library.html')) window.location.href = href;
+        window.location.reload();
       }).catch(function (err) { out.textContent = err.message; });
     });
   }
