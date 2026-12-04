@@ -131,7 +131,7 @@ website:
         href: "mailto:slamdunkbettingservices@gmail.com"
         aria-label: Email Slam Dunk Bets
       - icon: discord
-        href: https://whop.com/slam-dunk-bets
+        href: https://whop.com/slam-dunk-bets/products/slam-dunk-bets/
         aria-label: Join the Discord via Whop
   open-graph:
     locale: en_US
