@@ -44,7 +44,7 @@ Subscriptions are sold through Whop. Cancel anytime from your Whop account.
 Free for 30 days, then \$19.99/week, \$49.99/month or \$499.99/year, depending on the plan you pick. Cancel anytime. 21+ only.
 
 ::: {.subscribe-ctas}
-[Subscribe via Whop](https://whop.com/slam-dunk-bets){.btn .btn-primary .btn-lg role="button"}
+[Subscribe via Whop](https://whop.com/slam-dunk-bets/products/slam-dunk-bets/){.btn .btn-primary .btn-lg role="button"}
 :::
 
 ## Data access

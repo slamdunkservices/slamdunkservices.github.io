@@ -18,7 +18,7 @@ We're a bunch of data scientists and engineers who use machine learning and arti
 ::: {.faq-item}
 ## How much does it cost?
 
-$19.99 a week, $49.99 a month, or $499.99 a year, and every plan starts with a 30-day free trial. Subscribe through [Whop](https://whop.com/slam-dunk-bets). Details on the [Subscribe page](subscribe.qmd).
+$19.99 a week, $49.99 a month, or $499.99 a year, and every plan starts with a 30-day free trial. Subscribe through [Whop](https://whop.com/slam-dunk-bets/products/slam-dunk-bets/). Details on the [Subscribe page](subscribe.qmd).
 :::
 
 ::: {.faq-item}
