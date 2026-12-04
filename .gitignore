@@ -12,3 +12,6 @@
 .positai
 
 **/*.quarto_ipynb
+
+# Private Claude Code notes (repo is public)
+CLAUDE.local.md
