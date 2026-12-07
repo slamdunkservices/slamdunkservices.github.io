@@ -15,10 +15,8 @@ body-classes: home-page
 # Machine-learning projections and picks for NBA, WNBA, MLB, NFL & NHL player props.
 
 ::: hero-lede
-Slam Dunk Bets is a subscription picks service run by data scientists and engineers. Our machine learning models project first-basket props for every NBA and WNBA game, home runs and NRFI/YRFI for every MLB game, and touchdown and goal scorers for every NFL and NHL game, compare them to sportsbook prices every 30 minutes, and post the edges to Discord with unit sizes. Every bet is tracked and graded in public.
+A subscription picks service run by data scientists and engineers. Our models price player props for every game, check the sportsbooks every 30 minutes, and post the edges to Discord with unit sizes. Every bet is tracked and graded in public.
 :::
-
-------------------------------------------------------------------------
 
 [Subscribe — Free First Month](https://whop.com/slam-dunk-bets/products/slam-dunk-bets/){.btn .btn-primary .btn-lg role="button"}
 
@@ -117,3 +115,23 @@ Free first month, then \$19.99/week, \$49.99/month or \$499.99/year. Cancel anyt
 
 [Still have questions? See the FAQ](faq.qmd)
 :::
+
+```{=html}
+<div class="sticky-cta" aria-hidden="true">
+  <a class="btn btn-primary" href="https://whop.com/slam-dunk-bets/products/slam-dunk-bets/" tabindex="-1">Subscribe — Free First Month</a>
+</div>
+<script>
+  // Show the bottom bar only while neither in-page CTA is on screen (same as free-trial.qmd).
+  (() => {
+    const bar = document.querySelector(".sticky-cta");
+    const targets = document.querySelectorAll(".hero .btn-primary, .final-cta .btn-primary");
+    if (!bar || !targets.length || !("IntersectionObserver" in window)) return;
+    const visible = new Set();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+      bar.classList.toggle("is-shown", visible.size === 0);
+    });
+    targets.forEach((t) => observer.observe(t));
+  })();
+</script>
+```

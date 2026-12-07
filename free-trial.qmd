@@ -55,6 +55,16 @@ graded and tracked, wins and losses
 :::
 ::::::
 
+::: lp-product
+## What an alert looks like
+
+> **GSW @ LAL**
+>
+> 🚨 Draymond Green, first basket (proj +1001): +1460 DraftKings (1.4u)
+
+Our projection as a price, the best price a book is offering, where to find it, and how many units to play. A past example, not a current pick.
+:::
+
 ::: track-record
 ## The record, every pick since 2021–22
 
