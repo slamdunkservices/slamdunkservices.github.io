@@ -282,9 +282,8 @@ gtag('config', 'G-66MCY7L0V7', { 'anonymize_ip': true});
 <section id="machine-learning-projections-and-picks-for-nba-wnba-mlb-nfl-nhl-player-props." class="level1">
 <h1>Machine-learning projections and picks for NBA, WNBA, MLB, NFL &amp; NHL player props.</h1>
 <div class="hero-lede">
-<p>Slam Dunk Bets is a subscription picks service run by data scientists and engineers. Our machine learning models project first-basket props for every NBA and WNBA game, home runs and NRFI/YRFI for every MLB game, and touchdown and goal scorers for every NFL and NHL game, compare them to sportsbook prices every 30 minutes, and post the edges to Discord with unit sizes. Every bet is tracked and graded in public.</p>
+<p>A subscription picks service run by data scientists and engineers. Our models price player props for every game, check the sportsbooks every 30 minutes, and post the edges to Discord with unit sizes. Every bet is tracked and graded in public.</p>
 </div>
-<hr>
 <p><a href="https://whop.com/slam-dunk-bets/products/slam-dunk-bets/" class="btn btn-primary btn-lg" role="button">Subscribe — Free First Month</a></p>
 <div class="lp-fineprint">
 <p>Free first month, then $19.99/week, $49.99/month or $499.99/year. Cancel anytime.</p>
@@ -366,6 +365,23 @@ gtag('config', 'G-66MCY7L0V7', { 'anonymize_ip': true});
 <p>Free first month, then $19.99/week, $49.99/month or $499.99/year. Cancel anytime. 21+ only.</p>
 <p><a href="./faq.html">Still have questions? See the FAQ</a></p>
 </section>
+<div class="sticky-cta" aria-hidden="true">
+  <a class="btn btn-primary" href="https://whop.com/slam-dunk-bets/products/slam-dunk-bets/" tabindex="-1">Subscribe — Free First Month</a>
+</div>
+<script>
+  // Show the bottom bar only while neither in-page CTA is on screen (same as free-trial.qmd).
+  (() => {
+    const bar = document.querySelector(".sticky-cta");
+    const targets = document.querySelectorAll(".hero .btn-primary, .final-cta .btn-primary");
+    if (!bar || !targets.length || !("IntersectionObserver" in window)) return;
+    const visible = new Set();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+      bar.classList.toggle("is-shown", visible.size === 0);
+    });
+    targets.forEach((t) => observer.observe(t));
+  })();
+</script>
 
 
 

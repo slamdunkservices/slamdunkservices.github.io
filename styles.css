@@ -866,6 +866,20 @@ body.ad-landing #quarto-header { display: none; }
     color: #1a9e00;
 }
 
+.ad-landing .lp-product { max-width: 720px; margin: 2.5rem auto; text-align: center; }
+
+.ad-landing .lp-product blockquote {
+    text-align: left;
+    border: 1px solid #2a2a2a;
+    border-left: 4px solid #39ff14;
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+    margin: 1rem 0;
+    font-size: 1.05rem;
+}
+
+.ad-landing .lp-product blockquote p:last-child { margin-bottom: 0; }
+
 .ad-landing .lp-pricing,
 .ad-landing .lp-faq {
     max-width: 720px;
@@ -912,7 +926,8 @@ body.ad-landing #quarto-header { display: none; }
         font-weight: 700;
     }
 
-    body.ad-landing { padding-bottom: 4.5rem; }
+    body.ad-landing,
+    body.home-page { padding-bottom: 4.5rem; }
 }
 
 @media (prefers-color-scheme: dark) {
