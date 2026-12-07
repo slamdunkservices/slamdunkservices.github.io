@@ -13,5 +13,5 @@
 
 **/*.quarto_ipynb
 
-# Private Claude Code notes (repo is public)
+# Private working notes for Claude Code; never committed (the repo is public)
 CLAUDE.local.md
