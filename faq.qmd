@@ -2,7 +2,7 @@
 title: "FAQ"
 pagetitle: "FAQ: Props, Pricing, ROI and Methods"
 description: "Who we are, what Slam Dunk Bets costs, which NBA, WNBA, MLB, NFL and NHL props we project, how we track ROI (8,000+ net units since 2021-22), whether it's legal where you live, where the data comes from, and how the models work."
-date-modified: 2026-11-01
+date-modified: 2026-12-03
 image: /images/og/faq.png
 image-alt: "Slam Dunk Bets FAQ: 8,000+ net units since 2021-22; pricing, markets, ROI by season, data and models"
 ---
@@ -99,7 +99,7 @@ We've cleared 8,000+ net units across our tracked NBA, WNBA and MLB picks since 
 
 These are the standardized-unit totals from our graded ledgers as of October 30, 2026. The live record for every market is in the [Dashboard](apps.qmd).
 
-*\* reflects a different application of kelly criterion than we used moving forward, i.e. a smaller kelly factor.*
+*\* 2022-23 is reported two ways. +1,610 units reflects a different application of the Kelly criterion than we have used since, i.e. a smaller Kelly factor. The pick-by-pick record for that season, with every bet logged at a flat 1 or 0.5 units, comes to +929 units on 8,763 staked (10.6% ROI) across 10,020 graded bets. The 8,000+ total above counts the season at +1,610; counted at +929 instead, the all-time total is about 680 units lower, roughly 7,880 as of the same date.*
 
 *\*\* our first tracked season, bet at flat stakes before we introduced Kelly sizing.*
 :::

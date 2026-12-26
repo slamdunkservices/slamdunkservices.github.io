@@ -18,7 +18,7 @@ Key facts:
 - [Slam Dunk Dashboard](https://slamdunk.bet/apps.html): the web app with every prop ranked by edge, book lines, model lines, line movement and the graded record
 - [FAQ](https://slamdunk.bet/faq.html): who we are, pricing, markets covered, ROI by season, legality, data and models
 - [About](https://slamdunk.bet/about.html): the team, the origin story, how we track results
-- [Data](https://slamdunk.bet/data.html): upcoming data subscriptions and tools
+- [Data store](https://slamdunk.bet/data/): NBA, WNBA, NFL and MLB data sold as plain CSV files, one file per season per dataset (see "Data store" below)
 - [Contact](https://slamdunk.bet/contact.html)
 
 ## Picks by sport and market (what we project, how, and the tracked record by season)
@@ -33,6 +33,16 @@ Key facts:
   - [MLB NRFI and YRFI picks](https://slamdunk.bet/mlb/nrfi-yrfi-picks.html): +19 units in 2026 (2.9%)
 - [NFL picks](https://slamdunk.bet/nfl/): anytime touchdown scorer and first touchdown scorer, new for the 2026 season; the season record is being graded and posts after the season
 - [NHL picks](https://slamdunk.bet/nhl/): first goal scorer and anytime goal scorer, new for the 2026-27 season; the season record is being graded and posts after the season
+
+## Data store (flat files for analysts; separate from the picks subscription)
+- [Data store](https://slamdunk.bet/data/): what is sold, how files are formatted, how buying works. One-time purchases through Stripe; no betting lines, fantasy salaries or projections in the files
+- [NBA data](https://slamdunk.bet/data/nba.html): player game logs, team game logs, play-by-play, games and results, first events; 2012-13 to the season in progress
+- [WNBA data](https://slamdunk.bet/data/wnba.html): the same five datasets, 2015 to 2026
+- [NFL data](https://slamdunk.bet/data/nfl.html): player game logs, team game logs, play-by-play, games and results; 2010 to the season in progress, built from nflverse (CC BY 4.0)
+- [MLB data](https://slamdunk.bet/data/mlb.html): batting and pitching game logs, team game logs, plate-appearance play-by-play, games and results; 2017 to 2026
+- Each dataset has its own page with the grain, coverage, a free sample CSV and the full column dictionary, at https://slamdunk.bet/data/<league>-<dataset>.html (datasets: player-logs, team-logs, play-by-play, schedule, first-events), e.g. [NBA first events](https://slamdunk.bet/data/nba-first-events.html): one row per game with the opening tip, first scorer and shot type, and the first rebound, assist, steal, block, three and turnover
+- [How the data store works](https://slamdunk.bet/data/help.html): formats, season passes vs completed seasons, delivery, license (use the data, do not redistribute the files), corrections and refunds
+- Pricing: a completed season is $4 to $15 per dataset; a season pass for the season in progress (rebuilt every morning) is $9 to $59 per dataset; every dataset for a league is $29 to $39 a season or $119 to $129 for the pass; a league's complete archive is $149 to $249
 
 ## Stats (public history behind the picks, rebuilt from play-by-play and line scores)
 - [Stats hub](https://slamdunk.bet/stats/): what is covered and where it comes from
@@ -64,7 +74,7 @@ Key facts:
 - [Part 4: Alert Alert, Home Run Edition](https://slamdunk.bet/posts/2026-08/predict-home-runs-4.html): the daily pipeline and alert format
 
 ## Track record
-Season totals (net units, ROI on units staked, from our graded ledgers as of 2026-11-01): 2025-26 NBA +2,135 (16.3%); 2024-25 NBA +1,018 (8.2%); 2023-24 NBA +1,692 (11.8%); 2022-23 NBA +1,610; 2021-22 NBA +572 (17.1%, flat stakes); 2026 WNBA +458 (12.3%), final; 2025 WNBA +529 (17.0%); 2024 WNBA +418 (21.6%); 2026 MLB (July 16 launch through the World Series): home runs +131 (4.8%), NRFI/YRFI +19 (2.9%), runs scored +25, RBI +9, stolen bases -27, total bases -29, all MLB markets +128 (2.4%).
+Season totals (net units, ROI on units staked, from our graded ledgers as of 2026-11-01): 2025-26 NBA +2,135 (16.3%); 2024-25 NBA +1,018 (8.2%); 2023-24 NBA +1,692 (11.8%); 2022-23 NBA +1,610 (smaller Kelly factor; +929 at the flat stakes logged pick by pick, 10.6% ROI); 2021-22 NBA +572 (17.1%, flat stakes); 2026 WNBA +458 (12.3%), final; 2025 WNBA +529 (17.0%); 2024 WNBA +418 (21.6%); 2026 MLB (July 16 launch through the World Series): home runs +131 (4.8%), NRFI/YRFI +19 (2.9%), runs scored +25, RBI +9, stolen bases -27, total bases -29, all MLB markets +128 (2.4%).
 - [2025-26 NBA Recap: +2,135 Units at 16.3% ROI](https://slamdunk.bet/posts/2026-10/nba-2025-26-recap.html): 16,949 tracked wagers; results by market, month and player; projection accuracy
 - [2026 WNBA Recap: +458 Units at 12.3% ROI](https://slamdunk.bet/posts/2026-10/wnba-2026-recap.html): 6,718 tracked wagers, opening night through Game 7 of the Finals; exact-method markets lost money
 - [2026 MLB Recap: +128 Units at 2.4% ROI](https://slamdunk.bet/posts/2026-10/mlb-2026-recap.html): 5,293 tracked plays from the July 16 launch through the World Series; home runs +131, NRFI/YRFI +19, the four markets added in September lost 22

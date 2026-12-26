@@ -6,10 +6,10 @@ Requires Quarto 1.9 or newer (`quarto --version`). See `agents.md` for the repo 
 
 ## Publishing
 
-Publish from the repo root while checked out to any branch that is **not** `gh-pages`:
+Publish from the repo root while checked out to `main` (the script refuses any other branch):
 
 ```bash
-quarto publish gh-pages
+_scripts/publish.sh
 ```
 
 The command renders locally and pushes the built site to the `gh-pages` branch.
