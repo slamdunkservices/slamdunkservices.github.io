@@ -140,13 +140,14 @@ class League:
         # A pass is on sale only when pricing names the season AND the files for it exist.
         wanted = (cfg.get("current") or "").strip()
         self.current = wanted if wanted in self.all_seasons else None
-        self.completed = [s for s in self.all_seasons if s != self.current]
+        self.last_completed = cfg["completed"]
+        self.completed = [s for s in self.all_seasons if s != self.current and s <= self.last_completed]
 
     def seasons_of(self, dataset: dict) -> list[str]:
         return sorted({s for f in dataset["files"] for s in f["seasons"]})
 
     def completed_of(self, dataset: dict) -> list[str]:
-        return [s for s in self.seasons_of(dataset) if s != self.current]
+        return [s for s in self.seasons_of(dataset) if s in self.completed]
 
     def rows(self, dataset: dict, season: str) -> int:
         return sum(f["seasons"].get(season, {}).get("rows", 0) for f in dataset["files"])
@@ -438,7 +439,7 @@ def league_page(lg: League, pricing: dict) -> str:
                        % table(head, rows, num=set(range(1, len(head))))))
 
     if lg.has_archive():
-        files = sum(len([s for s in f["seasons"] if s != lg.current]) for d in lg.datasets for f in d["files"])
+        files = sum(len([s for s in f["seasons"] if s in lg.completed]) for d in lg.datasets for f in d["files"])
         out.append("## The complete archive\n")
         out.append(raw(
             '<div class="store-buy"><p><strong>Everything, %s.</strong> Every %s dataset for all %s completed '

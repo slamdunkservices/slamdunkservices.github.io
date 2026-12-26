@@ -77,11 +77,12 @@ deploy() {
     exit 1
   }
   setup
+  # --update-env-vars, not --set-env-vars: the latter drops what is set by hand (BLOCKED_CUSTOMERS).
   gcloud run deploy "$SERVICE" --project "$PROJECT" --region "$REGION" \
     --source "$here" --function store --base-image python313 \
     --service-account "$SA" --allow-unauthenticated \
     --min-instances 0 --max-instances 2 --memory 256Mi --cpu 1 --concurrency 40 --timeout 30 \
-    --set-env-vars "^@^BUCKET=$BUCKET@ALLOWED_ORIGINS=$ORIGINS@SITE_URL=${SITE_URL:-https://slamdunk.bet}" \
+    --update-env-vars "^@^BUCKET=$BUCKET@ALLOWED_ORIGINS=$ORIGINS@SITE_URL=${SITE_URL:-https://slamdunk.bet}" \
     --set-secrets "STRIPE_API_KEY=stripe-datastore-key:latest,TOKEN_SECRET=datastore-token-secret:latest"
   url="$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format 'value(status.url)')"
   echo "deployed: $url"

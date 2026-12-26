@@ -155,6 +155,7 @@ format:
     css: styles.css
     anchor-sections: false
     canonical-url: true
+    html-math-method: plain      # no math on the site; keeps MathJax and a polyfill from public CDNs off the listing page
     tbl-colwidths: false
     include-in-header:
       - file: _includes/head.html

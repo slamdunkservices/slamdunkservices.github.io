@@ -4,6 +4,7 @@
 
 Stripe and GCS are stubbed at import time, so this runs with pytest alone.
 """
+import io
 import os
 import sys
 import types
@@ -97,7 +98,9 @@ def test_revoking_one_buyers_links(monkeypatch):
     assert err.value.status == 401
     assert main._when("1900000000") == 1_900_000_000
     assert main._when("2026-12-03T18:30:00Z") == main._when("2026-12-03T18:30:00") == 1_796_322_600
-    assert main._when("") == main._when(None) == main._when("soon") == 0
+    assert main._when("") == main._when(None) == 0
+    for typo in ("soon", "2026-12-03 6:30 PM", "12/3/2026"):       # unreadable: every link refused
+        assert main._when(typo) > 10**12
 
 
 def test_token_only_from_the_authorization_header(monkeypatch):
@@ -108,6 +111,16 @@ def test_token_only_from_the_authorization_header(monkeypatch):
         with pytest.raises(main.Refused) as err:
             main.library_of(_Req(headers))
         assert err.value.status == 401
+
+
+def test_revoked_link_cannot_be_traded_while_the_check_is_cached(monkeypatch):
+    metadata = {}
+    monkeypatch.setattr(main.stripe, "Customer",
+                        types.SimpleNamespace(retrieve=lambda c: {"metadata": dict(metadata)}), raising=False)
+    leaked = main.make_token("cus_leak", now=main.time.time() - 1000)
+    assert main.held([leaked]) == ["cus_leak"]                 # the "not revoked" answer is now cached
+    metadata["sdb_tokens_after"] = str(int(main.time.time()))
+    assert main.held([leaked]) == []
 
 
 def test_held_skips_tokens_that_do_not_work(monkeypatch):
@@ -273,11 +286,11 @@ def test_parse_lookup():
 
 PRICES = {
     ("nba", "player-logs", "pass"): {"id": "p_pl_pass", "amount": 4900, "currency": "usd", "season": "2026-27"},
-    ("nba", "player-logs", "season"): {"id": "p_pl_season", "amount": 1200, "currency": "usd", "season": None},
+    ("nba", "player-logs", "season"): {"id": "p_pl_season", "amount": 1200, "currency": "usd", "season": None, "completed": "2025-26"},
     ("nba", "all", "pass"): {"id": "p_all_pass", "amount": 12900, "currency": "usd", "season": "2026-27"},
-    ("nba", "all", "season"): {"id": "p_all_season", "amount": 3900, "currency": "usd", "season": None},
-    ("nba", "all", "archive"): {"id": "p_archive", "amount": 24900, "currency": "usd", "season": None},
-    ("wnba", "player-logs", "season"): {"id": "p_w_season", "amount": 1000, "currency": "usd", "season": None},
+    ("nba", "all", "season"): {"id": "p_all_season", "amount": 3900, "currency": "usd", "season": None, "completed": "2025-26"},
+    ("nba", "all", "archive"): {"id": "p_archive", "amount": 24900, "currency": "usd", "season": None, "completed": "2025-26"},
+    ("wnba", "player-logs", "season"): {"id": "p_w_season", "amount": 1000, "currency": "usd", "season": None, "completed": "2026"},
 }
 STOCK = {
     "nba": {"player-logs": ["2024-25", "2025-26", "2026-27"], "play-by-play": ["2025-26", "2026-27"]},
@@ -307,6 +320,19 @@ def test_price_cart_bundles_and_archive():
     assert sorted(grants) == ["nba/2024-25/*", "nba/2025-26/*", "nba/2026-27/*"]
     _, only_archive, _ = main.price_cart(cart(("nba", "all", "archive")), PRICES, STOCK)
     assert sorted(only_archive) == ["nba/2024-25/*", "nba/2025-26/*"]
+
+
+def test_price_cart_never_sells_an_unfinished_season_as_completed():
+    prices = {k: v for k, v in PRICES.items() if k[2] != "pass"}     # between seasons: no pass on sale
+    with pytest.raises(main.Refused) as err:                         # 2026-27 files are already up
+        main.price_cart(cart(("nba", "player-logs", "2026-27")), prices, STOCK)
+    assert err.value.status == 409
+    _, grants, _ = main.price_cart(cart(("nba", "all", "archive")), prices, STOCK)
+    assert grants and not any("2026-27" in g for g in grants)
+    unnamed = {k: {**v, "completed": None} for k, v in prices.items()}
+    for item in (("nba", "player-logs", "2025-26"), ("nba", "all", "archive")):
+        with pytest.raises(main.Refused):
+            main.price_cart(cart(item), unnamed, STOCK)
 
 
 def test_price_cart_off_season_league_has_no_pass():
@@ -348,6 +374,8 @@ def test_throttle(monkeypatch):
 class _Http(_Req):
     def __init__(self, method, path, body=None, headers=None, args=None):
         super().__init__({"Origin": "https://slamdunk.bet", **(headers or {})}, "203.0.113.9")
+        self.content_length = len(main.json.dumps(body)) if body is not None else None
+        self.stream = io.BytesIO(main.json.dumps(body).encode())
         self.method, self.path, self._body, self.args = method, path, body, args or {}
 
     def get_json(self, silent=False):
@@ -408,6 +436,15 @@ def test_unexpected_errors_answer_in_json(monkeypatch, capsys):
     status, body, headers = _call("GET", "/catalog")
     assert status == 500 and "error" in body and headers["Access-Control-Allow-Origin"] == "https://slamdunk.bet"
     assert "ZeroDivisionError" in capsys.readouterr().err
+
+
+def test_large_requests_are_refused(monkeypatch):
+    monkeypatch.setattr(main.stripe, "api_key", "rk_test_x")
+    assert _call("POST", "/claim", {"session_id": "a" * main.MAX_BODY_BYTES})[0] == 413
+    request = _Http("POST", "/claim", {"session_id": "nope"}, {"Transfer-Encoding": "chunked"})
+    request.content_length = None                             # a body that does not say how long it is
+    assert main.store(request)[1] == 413
+    assert request.stream.read() == b""                       # nothing left for the framework to load
 
 
 def test_claims_are_rate_limited_per_caller(monkeypatch):

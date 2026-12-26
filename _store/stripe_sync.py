@@ -10,7 +10,7 @@ What it maintains (and nothing else in the account):
     Product  sdb_<league>_<dataset>         "NBA Player Game Logs (CSV)"
              sdb_<league>_all               "NBA Complete Data (CSV)"
     Price    lookup key sdb_<league>_<dataset>_pass     season in progress; metadata sdb_season
-             lookup key sdb_<league>_<dataset>_season   one completed season
+             lookup key sdb_<league>_<dataset>_season   one completed season; metadata sdb_completed
              lookup key sdb_<league>_all_pass / _all_season
              lookup key sdb_<league>_archive            every dataset, every completed season
 
@@ -46,6 +46,9 @@ def load_plan(path: Path) -> tuple[list[dict], list[dict]]:
     products, prices = [], []
     for league, lg in cfg["leagues"].items():
         name, current = lg["name"], (lg.get("current") or "").strip()
+        completed = (lg.get("completed") or "").strip()
+        if not completed or (current and completed >= current):
+            sys.exit(f"{path.name}: [leagues.{league}] completed must name the newest finished season, before current")
         for dataset, value in lg["prices"].items():
             if dataset == "archive":
                 continue
@@ -65,7 +68,8 @@ def load_plan(path: Path) -> tuple[list[dict], list[dict]]:
                 "lookup_key": f"sdb_{league}_{dataset}_season", "product": pid,
                 "amount": int(value["season"]) * 100, "active": True,
                 "nickname": "One completed season",
-                "metadata": {"sdb_kind": "season", "sdb_league": league, "sdb_dataset": dataset},
+                "metadata": {"sdb_kind": "season", "sdb_league": league, "sdb_dataset": dataset,
+                             "sdb_completed": completed},
             })
             prices.append({
                 "lookup_key": f"sdb_{league}_{dataset}_pass", "product": pid,
@@ -79,7 +83,8 @@ def load_plan(path: Path) -> tuple[list[dict], list[dict]]:
                 "lookup_key": f"sdb_{league}_archive", "product": f"sdb_{league}_all",
                 "amount": int(lg["prices"]["archive"]) * 100, "active": True,
                 "nickname": "Complete archive: every completed season",
-                "metadata": {"sdb_kind": "archive", "sdb_league": league, "sdb_dataset": "all"},
+                "metadata": {"sdb_kind": "archive", "sdb_league": league, "sdb_dataset": "all",
+                             "sdb_completed": completed},
             })
     return products, prices
 

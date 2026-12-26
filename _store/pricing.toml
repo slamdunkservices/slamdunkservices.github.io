@@ -10,7 +10,9 @@
 #   all      every dataset for the league (one season, or the pass)
 #   archive  every dataset for every completed season we hold
 # `current` is the season a pass covers. Leave it "" between seasons: the pass comes off sale and the
-# season that just ended sells as a completed season. Season rollover = edit `current`, run the sync.
+# season that just ended sells as a completed season. `completed` is the newest finished season: nothing
+# newer sells at the season price or in the archive, even if its files are already uploaded.
+# Season rollover = edit both, run the sync.
 
 [store]
 # URL printed by `_store/fulfillment/deploy.sh deploy`. Empty = buy buttons show "opening soon".
@@ -40,6 +42,7 @@ blurb = "One row per game: who won the opening tip, who scored first and how, an
 [leagues.nba]
 name = "NBA"
 current = "2026-27"
+completed = "2025-26"
 cadence = "Rebuilt every morning by 8 AM ET"
 
 [leagues.nba.prices]
@@ -54,6 +57,7 @@ archive      = 249
 [leagues.wnba]
 name = "WNBA"
 current = ""
+completed = "2026"
 cadence = "Rebuilt every morning by 8 AM ET in season (May to October)"
 
 [leagues.wnba.prices]
@@ -68,6 +72,7 @@ archive      = 149
 [leagues.nfl]
 name = "NFL"
 current = "2026"
+completed = "2025"
 cadence = "Rebuilt every morning by 10 AM ET; a week's games are complete by Tuesday"
 
 [leagues.nfl.prices]
@@ -81,6 +86,7 @@ archive      = 249
 [leagues.mlb]
 name = "MLB"
 current = ""
+completed = "2026"
 cadence = "Rebuilt every morning by 11 AM ET in season (March to October)"
 
 [leagues.mlb.prices]

@@ -77,7 +77,7 @@ Typical flow:
 2. `quarto --version` — must be 1.9+
 3. `quarto preview` — check locally
 4. Commit + push `main`
-5. `_scripts/publish.sh` from the repo root (must be on a branch that is **not** `gh-pages`)
+5. `_scripts/publish.sh` from the repo root (it refuses any branch but `main` and clears `_site/` first)
 6. After publish, spot-check `https://slamdunk.bet/robots.txt`, `/llms.txt`, `/sitemap.xml`, `/articles.xml`
 
 ## Common tasks
@@ -127,7 +127,7 @@ The "current" basketball season is the latest with 100+ games in the data, so ea
 - **The voice is different here.** Data pages are written for analysts: what a row is, what the columns are, where it comes from. No picks, units, ROI or betting copy on any `data/` page, and no data-store claims on the picks pages beyond a link.
 - **Rebuild the pages** when the catalog or prices change: `python3 _scripts/store/build.py --sync` (`--sync` copies `catalog.json` and the samples from the jobs repo's `describe` output into `_store/`), then `CARDS_TSV=_scripts/store/cards.tsv _scripts/og-cards/build.sh`. Edit the script, not the generated pages.
 - **Prices live in two places that must match:** `_store/pricing.toml` and Stripe. Change the file, run `_store/stripe_sync.py --apply --live` (Stripe products `sdb_<league>_<dataset>`, prices by lookup key `sdb_<league>_<dataset>_pass|season` and `sdb_<league>_archive`), then rebuild the pages. Checkout always charges what Stripe holds; the page price is display only.
-- **Season rollover:** set a league's `current` in `pricing.toml` to `""` when its season ends and to the new season when its first files exist; sync Stripe and rebuild both times.
+- **Season rollover:** set a league's `current` in `pricing.toml` to `""` and `completed` to that season when it ends, then `current` to the new season when its first files exist (nothing newer than `completed` sells without a pass); sync Stripe and rebuild both times.
 - **Checkout and downloads** run through the `datastore-fulfill` Cloud Run function (`_store/fulfillment/`, deployed with `deploy.sh`). Until its URL is set as `[store] api` in `pricing.toml`, every store page shows a "checkout opens soon" note and the cart cannot pay. The bucket is private; files leave only through 5-minute signed URLs. Cost guards and the first-time setup are in `_store/README.md`.
 - A buyer is recognized by a signed library token that the browser keeps and sends only as an `Authorization` header. The checkout reference and the library link arrive at `data/open.html`, which takes the secret out of the URL before any page with analytics loads; keep analytics and third-party scripts off that file. Claim window, recovery by receipt, joining purchases, rate limits and how to replace a leaked link are in `_store/README.md`.
 - The cart, thank-you and library pages are `noindex` and dropped from the sitemap by the post-render hook. Dataset pages carry a schema.org `Dataset` node (written by the generator) next to the filter's `WebPage`.

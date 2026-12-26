@@ -25,7 +25,8 @@ How the pieces fit
   Prices    Stripe prices with lookup keys, one product per league and dataset:
               sdb_<league>_<dataset>_pass      the season in progress (daily updates);
                                                price metadata sdb_season names it
-              sdb_<league>_<dataset>_season    any one completed season
+              sdb_<league>_<dataset>_season    any one completed season; price metadata
+                                               sdb_completed names the newest one
               sdb_<league>_all_pass / _all_season   every dataset, one season
               sdb_<league>_archive             every dataset, every completed season
             Created by _store/stripe_sync.py from _store/pricing.toml.
@@ -101,6 +102,7 @@ CLAIM_HOURS = int(os.environ.get("CLAIM_HOURS", "24"))
 TOKEN_DAYS = 400          # a season pass outlives the season; entitlement is rechecked anyway
 MAX_TOKEN_CUSTOMERS = 20  # purchases one library token can hold
 MAX_CART_ITEMS = 60
+MAX_BODY_BYTES = 64 * 1024  # the largest real request is a full cart, a few KB
 # Tries per hour, per instance. Generous for a person, useless for a guesser: a receipt
 # number has 10^8 values and one email gets RECOVER_PER_EMAIL tries an hour.
 CHECKOUT_PER_IP = 30
@@ -201,7 +203,8 @@ def read_token(token: str, now: float | None = None) -> tuple[list[str], int]:
 
 
 def _when(raw) -> int:
-    """Unix seconds from ``sdb_tokens_after``: digits, or an ISO time (UTC unless it says otherwise)."""
+    """Unix seconds from ``sdb_tokens_after``: digits, or an ISO time (UTC unless it says otherwise).
+    Anything else refuses every link: a typo must not leave a leaked link working."""
     raw = str(raw or "").strip()
     if not raw:
         return 0
@@ -210,7 +213,8 @@ def _when(raw) -> int:
     try:
         when = datetime.fromisoformat(raw)
     except ValueError:
-        return 0
+        print(f"sdb_tokens_after is not a time: {raw!r}; refusing every link of that buyer", file=sys.stderr)
+        return sys.maxsize
     if when.tzinfo is None:
         when = when.replace(tzinfo=timezone.utc)
     return int(when.timestamp())
@@ -247,13 +251,18 @@ def library_of(request) -> list[str]:
 
 
 def held(tokens: list) -> list[str]:
-    """Customers of every token in the list that still works; bad ones are skipped."""
+    """Customers of every token in the list that still works; bad ones are skipped. The result
+    goes into a new token, so revocation is read fresh from Stripe: with a cached answer a
+    link revoked seconds ago could be traded for one issued after the cutoff."""
     customers: list[str] = []
     for token in tokens:
         if not isinstance(token, str) or not token:
             continue
         try:
-            customers.extend(active_customers(*read_token(token)))
+            ids, issued = read_token(token)
+            for customer in ids:
+                _cache.pop(f"revoked:{customer}", None)
+            customers.extend(active_customers(ids, issued))
         except Refused:
             continue
     return customers
@@ -419,6 +428,7 @@ def price_table() -> dict[tuple[str, str, str], dict]:
             table[parsed] = {
                 "id": price["id"], "amount": price["unit_amount"], "currency": price["currency"],
                 "season": (price.get("metadata") or {}).get("sdb_season") or None,
+                "completed": (price.get("metadata") or {}).get("sdb_completed") or None,
             }
         return table
     return _cached("prices", 300, build)
@@ -430,6 +440,13 @@ def pass_season(prices: dict, league: str) -> str | None:
         if lg == league and kind == "pass" and price["season"]:
             return price["season"]
     return None
+
+
+def finished(season: str, price: dict) -> bool:
+    """Whether a season is over, going by the newest completed season named on the price. The
+    files of a new season can land before its pass is on sale; until then it is not sold at
+    the completed-season price or inside the archive. A price that names no season sells none."""
+    return bool(price.get("completed")) and season <= price["completed"]
 
 
 def price_cart(items: list, prices: dict, stock: dict) -> tuple[list[dict], list[str], list[str]]:
@@ -459,7 +476,8 @@ def price_cart(items: list, prices: dict, stock: dict) -> tuple[list[dict], list
         if season == "archive":
             if dataset != "all":
                 raise Refused(400, "The archive is sold for the whole league.")
-            kind, seasons = "archive", [s for s in every if s != current]
+            price = prices.get((league, "all", "archive")) or {}
+            kind, seasons = "archive", [s for s in every if s != current and finished(s, price)]
         else:
             in_stock = every if dataset == "all" else have.get(dataset, [])
             if season not in in_stock:
@@ -467,6 +485,8 @@ def price_cart(items: list, prices: dict, stock: dict) -> tuple[list[dict], list
             kind, seasons = ("pass" if season == current else "season"), [season]
         price = prices.get((league, dataset, kind))
         if not price or not seasons:
+            raise Refused(409, f"{league.upper()} {dataset} {season} is not for sale right now.")
+        if kind == "season" and not finished(season, price):
             raise Refused(409, f"{league.upper()} {dataset} {season} is not for sale right now.")
         quantity[price["id"]] = quantity.get(price["id"], 0) + 1
         grants.extend(f"{league}/{s}/{'*' if dataset == 'all' else dataset}" for s in seasons)
@@ -636,12 +656,28 @@ def _respond(request, payload: dict, status: int = 200, cache: str = "no-store")
     return (json.dumps(payload), status, headers)
 
 
+def refuse_large_body(request) -> None:
+    """Turn away a body over MAX_BODY_BYTES, or one sent without a length, without holding it in
+    memory. It is read off in pieces first because functions_framework reads whatever is left of
+    a request after the answer, all at once."""
+    length = request.content_length
+    if length is None:
+        if "chunked" not in request.headers.get("Transfer-Encoding", "").lower():
+            return                                # no body
+    elif length <= MAX_BODY_BYTES:
+        return
+    while request.stream.read(MAX_BODY_BYTES):
+        pass
+    raise Refused(413, "That request is too large.")
+
+
 @functions_framework.http
 def store(request):
-    if request.method == "OPTIONS":
-        return _respond(request, {}, 204)
     route = request.path.rstrip("/").rsplit("/", 1)[-1]
     try:
+        refuse_large_body(request)
+        if request.method == "OPTIONS":
+            return _respond(request, {}, 204)
         if route == "healthz":
             return _respond(request, {"ok": True})
         if not stripe.api_key:
