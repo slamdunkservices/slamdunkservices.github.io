@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="Slam Dunk Bets">
+<meta name="author" content="Jim">
 <meta name="dcterms.date" content="2026-08-02">
 <meta name="description" content="Part 2: solving every plate appearance exactly across base-out states, then simulating each game 20,000 times with lineups, bullpens, weather and park factors to get a calibrated home-run probability per batter.">
 
@@ -297,7 +297,7 @@ gtag('config', 'G-66MCY7L0V7', { 'anonymize_ip': true});
     <div>
     <div class="quarto-title-meta-heading">Author</div>
     <div class="quarto-title-meta-contents">
-             <p>Slam Dunk Bets </p>
+             <p><a href="../../about.html#founder">Jim</a> </p>
           </div>
   </div>
     
@@ -349,6 +349,7 @@ gtag('config', 'G-66MCY7L0V7', { 'anonymize_ip': true});
 <h2 data-anchor-id="calibration-when-we-say-12-we-mean-12">Calibration: when we say 12%, we mean 12%</h2>
 <p>One last step before the numbers are ready for prime time: calibration. An assembled simulator carries small compounding biases — ours ran a touch hot on balls in play, and its generic bullpens were a touch friendlier to hitters than real ones — so a final calibration layer, fit on held-out data, trues everything up. It stretches the tiniest probabilities upward (a raw 2% becomes about 4%) and trims the biggest ones (a raw 20% becomes about 17%). The goal is simple: when we publish 12%, we mean 12%.</p>
 <p>So now we’ve got a calibrated probability that any batter in baseball goes deep tonight. A probability is not a bet, though. In <a href="../../posts/2026-08/predict-home-runs-3.html">Part 3</a> we turn projections into edges. Thanks for reading!</p>
+<p>The same simulations price the first inning for our <a href="../../mlb/nrfi-yrfi-picks.html">NRFI and YRFI picks</a>. How often each team and starter keeps the first scoreless is on <a href="../../stats/mlb-nrfi-rates.html">MLB NRFI stats</a>.</p>
 <div class="series-nav">
 <p><strong>How Do We Predict Home Runs?</strong> <a href="../../posts/2026-08/predict-home-runs-1.html">Part 1: Pitch Data</a> · <a href="../../posts/2026-08/predict-home-runs-2.html">Part 2: Game-State Data</a> · <a href="../../posts/2026-08/predict-home-runs-3.html">Part 3: From Projections to Edges</a> · <a href="../../posts/2026-08/predict-home-runs-4.html">Part 4: Alert Alert, Home Run Edition</a></p>
 </div>
