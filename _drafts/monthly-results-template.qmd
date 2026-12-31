@@ -1,6 +1,8 @@
 ---
 title: "MONTH YEAR Results: +NET Units at ROI% ROI"
-author: Slam Dunk Bets
+author:
+  - name: Jim
+    url: /about.html#founder
 date: YYYY-MM-DD
 categories: [nba, first-basket, roi-recap]
 draft: false

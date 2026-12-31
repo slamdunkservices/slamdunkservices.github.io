@@ -1,7 +1,7 @@
 ---
 title: "About Slam Dunk Bets"
 pagetitle: "About: Data Scientists Modeling NBA, WNBA, MLB, NFL & NHL Props"
-description: "Slam Dunk Bets is a sports betting picks and data service founded in 2020 by data scientists and engineers. We model first-basket props for every NBA and WNBA game, home runs and NRFI/YRFI for every MLB game, and touchdown and goal scorers for every NFL and NHL game, and we publish every graded bet."
+description: "Slam Dunk Bets is a sports betting picks and data service founded in 2020 by data scientists. We model NBA, WNBA, MLB, NFL and NHL props and grade every bet."
 date-modified: 2026-10-16
 image: /images/og/about.png
 image-alt: "About Slam Dunk Bets: data scientists and engineers modeling props since 2020 and publishing every graded bet"

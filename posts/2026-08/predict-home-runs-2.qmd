@@ -1,6 +1,8 @@
 ---
 title: "How Do We Predict Home Runs? Part 2: Game-State Data"
-author: Slam Dunk Bets
+author:
+  - name: Jim
+    url: /about.html#founder
 date: 2026-08-02
 categories: [mlb, home-runs, methodology]
 draft: false
@@ -46,6 +48,8 @@ Add it up and a full slate re-scores in about the time it takes to microwave a b
 One last step before the numbers are ready for prime time: calibration. An assembled simulator carries small compounding biases — ours ran a touch hot on balls in play, and its generic bullpens were a touch friendlier to hitters than real ones — so a final calibration layer, fit on held-out data, trues everything up. It stretches the tiniest probabilities upward (a raw 2% becomes about 4%) and trims the biggest ones (a raw 20% becomes about 17%). The goal is simple: when we publish 12%, we mean 12%.
 
 So now we've got a calibrated probability that any batter in baseball goes deep tonight. A probability is not a bet, though. In [Part 3](predict-home-runs-3.qmd) we turn projections into edges. Thanks for reading!
+
+The same simulations price the first inning for our [NRFI and YRFI picks](../../mlb/nrfi-yrfi-picks.qmd). How often each team and starter keeps the first scoreless is on [MLB NRFI stats](../../stats/mlb-nrfi-rates.qmd).
 
 ::: {.series-nav}
 **How Do We Predict Home Runs?** [Part 1: Pitch Data](predict-home-runs-1.qmd) · [Part 2: Game-State Data](predict-home-runs-2.qmd) · [Part 3: From Projections to Edges](predict-home-runs-3.qmd) · [Part 4: Alert Alert, Home Run Edition](predict-home-runs-4.qmd)

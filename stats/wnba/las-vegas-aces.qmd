@@ -1,7 +1,7 @@
 ---
 title: "Las Vegas Aces First Basket Stats 2026: Who Scores First"
 pagetitle: "Las Vegas Aces First Basket Stats 2026: Who Scores First"
-description: "Who scores the first basket for the Las Vegas Aces: A'ja Wilson led with 17 first baskets for the team in 45 starts (38%) in 2026. How often the Aces score first at home and away, their tipoff record, and how their first baskets are scored."
+description: "A'ja Wilson scored the Las Vegas Aces' first basket 17 times in 45 starts (38%) in 2026. Every player's rate, home and away splits, and tipoffs."
 date-modified: 2026-11-01
 image: /images/og/stats-wnba-las-vegas-aces.png
 image-alt: "Las Vegas Aces first basket stats 2026: A'ja Wilson scored first for the team 17 times"
@@ -93,3 +93,7 @@ That depends on the price. A player who scores first for their team in 38% of st
 [Subscribe — first month free](https://whop.com/slam-dunk-bets/products/slam-dunk-bets/){.btn .btn-primary .btn-lg role="button"}
 
 Source: WNBA play-by-play and box scores, 2026. Updated November 1, 2026. See the [WNBA first basket leaders](../wnba-first-basket-leaders.qmd) for every team, or [all stats](../index.qmd).
+
+::: {.series-nav}
+**First basket stats for other WNBA teams:** [Atlanta Dream](atlanta-dream.qmd) · [Chicago Sky](chicago-sky.qmd) · [Connecticut Sun](connecticut-sun.qmd) · [Dallas Wings](dallas-wings.qmd) · [Golden State Valkyries](golden-state-valkyries.qmd) · [Indiana Fever](indiana-fever.qmd) · [Los Angeles Sparks](los-angeles-sparks.qmd) · [Minnesota Lynx](minnesota-lynx.qmd) · [New York Liberty](new-york-liberty.qmd) · [Phoenix Mercury](phoenix-mercury.qmd) · [Portland Fire](portland-fire.qmd) · [Seattle Storm](seattle-storm.qmd) · [Toronto Tempo](toronto-tempo.qmd) · [Washington Mystics](washington-mystics.qmd)
+:::

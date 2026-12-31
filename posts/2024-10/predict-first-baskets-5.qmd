@@ -1,6 +1,8 @@
 ---
 title: "How Do You Predict First Baskets? Part 5: Alert Alert"
-author: Slam Dunk Bets
+author:
+  - name: Jim
+    url: /about.html#founder
 date: 2024-10-07
 categories: [nba, wnba, first-basket, methodology]
 draft: false

@@ -1,7 +1,7 @@
 ---
 title: "MLB NRFI & YRFI Picks"
 pagetitle: "MLB NRFI & YRFI Picks: First-Inning Run Projections"
-description: "NRFI and YRFI picks (no run or yes run in the first inning) for every MLB game, from the same 20,000-simulation model that prices our home run picks, with starters, lineups, park and weather. Tracked from launch on July 16, 2026, through the World Series: 572 plays, +19 net units, 2.9% ROI."
+description: "NRFI and YRFI picks for every MLB game: +19 net units (2.9% ROI) on 572 plays in 2026. Each game is simulated 20,000 times with starters, lineups and weather."
 date-modified: 2026-10-30
 image: /images/og/mlb-nrfi-yrfi-picks.png
 image-alt: "Slam Dunk Bets MLB NRFI and YRFI picks: +19 units, 2.9% ROI over 572 tracked plays in the 2026 season"

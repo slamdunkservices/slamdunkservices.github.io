@@ -2,9 +2,11 @@
 pagetitle: "NBA, WNBA, MLB, NFL & NHL Prop Picks Backed by Data"
 image: images/brand/og-default.png
 image-alt: "Slam Dunk Bets: machine-learning projections and picks for NBA, WNBA, MLB, NFL and NHL player props"
-description: "Model-driven NBA, WNBA, MLB, NFL and NHL prop picks, posted to Discord and refreshed every 30 minutes: first baskets, home runs, NRFI/YRFI, touchdown and goal scorers. A subscription service: first 30 days free, then $19.99 a week, $49.99 a month or $499.99 a year. 21+ only."
+description: "Model-driven NBA, WNBA, MLB, NFL and NHL prop picks on Discord. First 30 days free, then $19.99 a week, $49.99 a month or $499.99 a year. Cancel anytime. 21+ only."
 page-layout: full
 body-classes: home-page
+aliases:
+  - /hof.html
 ---
 
 :::: hero

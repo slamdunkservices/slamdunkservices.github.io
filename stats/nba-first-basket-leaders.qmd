@@ -1,7 +1,7 @@
 ---
 title: "NBA First Basket Stats 2025-26: Leaders, Team Rates and Tipoffs"
 pagetitle: "NBA First Basket Stats 2025-26: Who Scores First"
-description: "NBA first basket stats for 2025-26: Victor Wembanyama led the league with 20 first baskets of the game, the players who score first most often per start, how often each team scores first and wins the tipoff, and how first baskets are scored, from play-by-play data."
+description: "Victor Wembanyama led the NBA with 20 first baskets in 2025-26. First basket stats by player and team: rate per start, who scores first, and tipoff wins."
 date-modified: 2026-10-13
 image: /images/og/stats-nba-first-basket-leaders.png
 image-alt: "NBA first basket leaders 2025-26: Victor Wembanyama scored first in 20 games"

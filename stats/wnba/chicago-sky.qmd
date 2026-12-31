@@ -1,7 +1,7 @@
 ---
 title: "Chicago Sky First Basket Stats 2026: Who Scores First"
 pagetitle: "Chicago Sky First Basket Stats 2026: Who Scores First"
-description: "Who scores the first basket for the Chicago Sky: Kamilla Cardoso led with 13 first baskets for the team in 43 starts (30%) in 2026. How often the Sky score first at home and away, their tipoff record, and how their first baskets are scored."
+description: "Kamilla Cardoso scored the Chicago Sky's first basket 13 times in 43 starts (30%) in 2026. Every player's rate, home and away splits, and tipoffs."
 date-modified: 2026-11-01
 image: /images/og/stats-wnba-chicago-sky.png
 image-alt: "Chicago Sky first basket stats 2026: Kamilla Cardoso scored first for the team 13 times"
@@ -93,3 +93,7 @@ That depends on the price. A player who scores first for their team in 30% of st
 [Subscribe — first month free](https://whop.com/slam-dunk-bets/products/slam-dunk-bets/){.btn .btn-primary .btn-lg role="button"}
 
 Source: WNBA play-by-play and box scores, 2026. Updated November 1, 2026. See the [WNBA first basket leaders](../wnba-first-basket-leaders.qmd) for every team, or [all stats](../index.qmd).
+
+::: {.series-nav}
+**First basket stats for other WNBA teams:** [Atlanta Dream](atlanta-dream.qmd) · [Connecticut Sun](connecticut-sun.qmd) · [Dallas Wings](dallas-wings.qmd) · [Golden State Valkyries](golden-state-valkyries.qmd) · [Indiana Fever](indiana-fever.qmd) · [Las Vegas Aces](las-vegas-aces.qmd) · [Los Angeles Sparks](los-angeles-sparks.qmd) · [Minnesota Lynx](minnesota-lynx.qmd) · [New York Liberty](new-york-liberty.qmd) · [Phoenix Mercury](phoenix-mercury.qmd) · [Portland Fire](portland-fire.qmd) · [Seattle Storm](seattle-storm.qmd) · [Toronto Tempo](toronto-tempo.qmd) · [Washington Mystics](washington-mystics.qmd)
+:::

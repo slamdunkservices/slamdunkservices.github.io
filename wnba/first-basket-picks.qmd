@@ -1,7 +1,7 @@
 ---
 title: "WNBA First Basket Picks"
 pagetitle: "WNBA First Basket Picks: Model-Driven First Scorer Props"
-description: "WNBA first basket picks from the same models we use for the NBA: first basket, first basket by team, exact method, team to score first and first three by team for every game, refreshed every 30 minutes. 12,755 tracked first-basket wagers over three seasons, +1,378 net units, 17.3% ROI."
+description: "WNBA first basket picks for every game, refreshed every 30 minutes: +1,378 net units (17.3% ROI) on 12,755 tracked wagers over three seasons."
 date-modified: 2026-11-01
 image: /images/og/wnba-first-basket-picks.png
 image-alt: "Slam Dunk Bets WNBA first basket picks: +1,378 units, 17.3% ROI over 12,755 tracked wagers from 2024 through 2026"

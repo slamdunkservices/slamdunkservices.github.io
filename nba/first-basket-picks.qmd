@@ -1,7 +1,7 @@
 ---
 title: "NBA First Basket Picks"
 pagetitle: "NBA First Basket Picks: Model-Driven First Scorer Props"
-description: "NBA first basket picks from machine learning models: first basket, exact method, first basket by team and first basket type for every game, refreshed every 30 minutes. 37,374 tracked wagers over three seasons, +3,546 net units, 12.9% ROI."
+description: "NBA first basket picks for every game, refreshed every 30 minutes: +3,546 net units (12.9% ROI) on 37,374 tracked wagers over three seasons."
 date-modified: 2026-10-06
 image: /images/og/nba-first-basket-picks.png
 image-alt: "Slam Dunk Bets NBA first basket picks: +3,546 units, 12.9% ROI over 37,374 tracked wagers from 2023-24 through 2025-26"

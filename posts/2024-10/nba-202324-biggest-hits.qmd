@@ -1,7 +1,9 @@
 ---
 title: "2023-24 NBA ROI Recap: Biggest Hits"
 subtitle: "No Clowning Around Here"
-author: Slam Dunk Bets
+author:
+  - name: Jim
+    url: /about.html#founder
 date: 2024-10-18
 categories: [nba, first-basket, roi-recap]
 draft: false
