@@ -1,10 +1,12 @@
 ---
 title: "How Do We Predict Home Runs? Part 1: Pitch Data"
-author: Slam Dunk Bets
+author:
+  - name: Jim
+    url: /about.html#founder
 date: 2026-08-01
 categories: [mlb, home-runs, methodology]
 draft: false
-description: "How we predict MLB home runs, part 1: Statcast's 119 columns on every pitch, about 145 engineered features, and a chain of boosted-tree models for pitch type, swing, contact and outcome, with minor-league priors for new hitters."
+description: "How we predict MLB home runs, part 1: Statcast's 119 columns on every pitch, about 145 features, and a chain of models for pitch, swing, contact and outcome."
 image: "/images/posts/hr-pitch-data.jpg"
 image-alt: "A baseball pitcher mid-delivery with the batter waiting in the foreground"
 ---
@@ -55,6 +57,8 @@ Chains of models can be REALLY useful (it's the same trick behind our [first-bas
 Our research says yes. You can absolutely estimate a batter's probability of homering with the simplest possible method: count his games, count his homer games, divide. If Jim played 100 games and homered in 10 of them, call it 10% (+900 in American odds). Totally intuitive, easy to update, and genuinely a lot better than flipping a coin. But the chained approach beats that baseline by roughly +.02 to +.04 of AUC, season after season, in leak-free backtests. That sounds modest, so here's the honest version: home runs are HARD, nobody's model sees the future, and a couple points of AUC is the difference between finding real edges and donating vig to the books. The complexity earns its keep. (One of our favorite findings along the way: home runs are overwhelmingly a *batter* skill. A pitcher's homer-allowed history carries almost no predictive weight — that's not a bug in our models, it's a fact about baseball.)
 
 So that's cool — we can price individual pitches. But the bets are on games, and games have STATE. That's [Part 2](predict-home-runs-2.qmd), where we get into score effects, lineups, and the simulations that hold this whole thing together. Thanks for reading!
+
+These models are what drive our [MLB home run picks](../../mlb/home-run-picks.qmd); if the market is new to you, start with [Home run prop bets, explained](../../guides/what-is-a-home-run-prop-bet.qmd).
 
 ::: {.series-nav}
 **How Do We Predict Home Runs?** [Part 1: Pitch Data](predict-home-runs-1.qmd) · [Part 2: Game-State Data](predict-home-runs-2.qmd) · [Part 3: From Projections to Edges](predict-home-runs-3.qmd) · [Part 4: Alert Alert, Home Run Edition](predict-home-runs-4.qmd)

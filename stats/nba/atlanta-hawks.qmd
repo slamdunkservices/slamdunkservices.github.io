@@ -1,7 +1,7 @@
 ---
 title: "Atlanta Hawks First Basket Stats 2025-26: Who Scores First"
 pagetitle: "Hawks First Basket Stats 2025-26: Who Scores First"
-description: "Who scores the first basket for the Atlanta Hawks: Onyeka Okongwu led with 19 first baskets for the team in 69 starts (28%) in 2025-26. How often the Hawks score first at home and away, their tipoff record, and how their first baskets are scored."
+description: "Onyeka Okongwu scored the Atlanta Hawks' first basket 19 times in 69 starts (28%) in 2025-26. Every player's rate, home and away splits, and tipoffs."
 date-modified: 2026-10-13
 image: /images/og/stats-nba-atlanta-hawks.png
 image-alt: "Atlanta Hawks first basket stats 2025-26: Onyeka Okongwu scored first for the team 19 times"
@@ -100,3 +100,7 @@ That depends on the price. A player who scores first for their team in 28% of st
 [Subscribe — first month free](https://whop.com/slam-dunk-bets/products/slam-dunk-bets/){.btn .btn-primary .btn-lg role="button"}
 
 Source: NBA play-by-play and box scores, 2025-26. Updated October 13, 2026. See the [NBA first basket leaders](../nba-first-basket-leaders.qmd) for every team, or [all stats](../index.qmd).
+
+::: {.series-nav}
+**First basket stats for other NBA teams:** [Boston Celtics](boston-celtics.qmd) · [Brooklyn Nets](brooklyn-nets.qmd) · [Charlotte Hornets](charlotte-hornets.qmd) · [Chicago Bulls](chicago-bulls.qmd) · [Cleveland Cavaliers](cleveland-cavaliers.qmd) · [Dallas Mavericks](dallas-mavericks.qmd) · [Denver Nuggets](denver-nuggets.qmd) · [Detroit Pistons](detroit-pistons.qmd) · [Golden State Warriors](golden-state-warriors.qmd) · [Houston Rockets](houston-rockets.qmd) · [Indiana Pacers](indiana-pacers.qmd) · [LA Clippers](la-clippers.qmd) · [Los Angeles Lakers](los-angeles-lakers.qmd) · [Memphis Grizzlies](memphis-grizzlies.qmd) · [Miami Heat](miami-heat.qmd) · [Milwaukee Bucks](milwaukee-bucks.qmd) · [Minnesota Timberwolves](minnesota-timberwolves.qmd) · [New Orleans Pelicans](new-orleans-pelicans.qmd) · [New York Knicks](new-york-knicks.qmd) · [Oklahoma City Thunder](oklahoma-city-thunder.qmd) · [Orlando Magic](orlando-magic.qmd) · [Philadelphia 76ers](philadelphia-76ers.qmd) · [Phoenix Suns](phoenix-suns.qmd) · [Portland Trail Blazers](portland-trail-blazers.qmd) · [Sacramento Kings](sacramento-kings.qmd) · [San Antonio Spurs](san-antonio-spurs.qmd) · [Toronto Raptors](toronto-raptors.qmd) · [Utah Jazz](utah-jazz.qmd) · [Washington Wizards](washington-wizards.qmd)
+:::

@@ -1,6 +1,8 @@
 ---
 title: "2025-26 NBA Recap: +2,135 Units at 16.3% ROI"
-author: Slam Dunk Bets
+author:
+  - name: Jim
+    url: /about.html#founder
 date: 2026-10-06
 categories: [nba, first-basket, roi-recap]
 draft: false
@@ -136,4 +138,4 @@ Some of that overestimate is expected. We only bet when our number is higher tha
 
 These are tracked results, not a guarantee. Your results depend on which sportsbooks you can use, how quickly you place a wager after an alert, and any betting limits on your account. Past results do not predict future results.
 
-The live record for every market is in the [Slam Dunk Dashboard](../../apps.qmd), and each market's track record by season is on our [NBA picks](../../nba/index.qmd) pages. Results for every season are in the [FAQ](../../faq.qmd), and the [2026 WNBA recap](wnba-2026-recap.qmd) covers our basketball results from this summer. To get the alerts as they post, [subscribe](https://whop.com/slam-dunk-bets/products/slam-dunk-bets/).
+The live record for every market is in the [Slam Dunk Dashboard](../../apps.qmd), and each market's track record by season is on our [NBA picks](../../nba/index.qmd) pages. Who scored first for every team is on [NBA first basket stats](../../stats/nba-first-basket-leaders.qmd). Results for every season are in the [FAQ](../../faq.qmd), and the [2026 WNBA recap](wnba-2026-recap.qmd) covers our basketball results from this summer. To get the alerts as they post, [subscribe](https://whop.com/slam-dunk-bets/products/slam-dunk-bets/).

@@ -84,16 +84,19 @@ Typical flow:
 ---
 title: "Post Title"
 subtitle: "Optional kicker"
-author: Slam Dunk Bets
+author:
+  - name: Jim
+    url: /about.html#founder
 date: YYYY-MM-DD
 categories: [nba, first-basket, methodology]
 draft: false
-description: "One or two plain sentences, 120-220 characters, that say what the post covers. Becomes the meta description, the OG description, the listing blurb, and the JSON-LD description."
+description: "One or two plain sentences, 120-160 characters with the key fact first (search results cut the rest), that say what the post covers. Becomes the meta description, the OG description, the listing blurb, and the JSON-LD description."
 image: "/images/posts/slug-image.jpg"
 image-alt: "What the image shows"
 ---
 ```
 
+- **Author** is the founder, matching the `Person` the Lua filter names as author in the JSON-LD. Change the name in both places together (and in `about.qmd`).
 - **Category vocabulary** (use only these): `nba`, `wnba`, `mlb`, `first-basket`, `home-runs`, `methodology`, `roi-recap`, `strategy`.
 - Every body image needs alt text: `![What it shows](/images/posts/foo.jpg)`.
 - Put the topic in the `title` itself ("How Do We Predict Home Runs? Part 1: Pitch Data"), not in `subtitle`: the title is the `<title>`, the H1, the JSON-LD headline, and what search and AI answer engines cite.
@@ -193,7 +196,7 @@ Breadcrumbs: pages under `nba/`, `wnba/`, `mlb/`, `stats/` and `guides/` get bot
 
 The site description is duplicated in three places on purpose (`_quarto.yml`, `SITE_DESC` in the Lua filter, the summary in `llms.txt`); change all three together. Brand facts in the filter's `Organization` node (legal name, founding year, email, `sameAs` profiles) are the canonical entity description — update there first.
 
-Verification after `quarto render` (all counts should equal the number of pages; 123 with `free-trial`, 122 after the stats, guides, NFL and NHL pages were added, excluding the 404):
+Verification after `quarto render` (the JSON-LD and `og:url` counts should equal the number of pages, 124 excluding the 404; description and canonical count one more because the 404 has them; the redirects for removed pages have none of the four: `blog.html`, `hof.html` and four old WNBA post URLs, set with `aliases:` in `articles.qmd`, `index.qmd` and `wnba/index.qmd`). When you remove or rename a published page, add its old URL as an alias on the closest live page:
 
 ```bash
 grep -rl 'name="description"' _site --include='*.html' | grep -v site_libs | wc -l

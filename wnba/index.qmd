@@ -1,10 +1,15 @@
 ---
 title: "WNBA Prop Picks: First Basket, Team to Score First & More"
 pagetitle: "WNBA Prop Picks: First Basket, Team to Score First & More"
-description: "Model-driven WNBA prop picks for every game: first basket, first basket by team, exact method, team to score first and first three by team. Posted to Discord every 30 minutes with unit sizes, every bet tracked: +458 net units in 2026, +529 in 2025, +418 in 2024."
+description: "WNBA prop picks for every game: first basket, exact method, team to score first and first three. Net units: +458 in 2026, +529 in 2025 and +418 in 2024."
 image: /images/posts/wnba-2026-recap.png
 image-alt: "Line chart of Slam Dunk Bets cumulative net units in the 2026 WNBA season, ending near 458"
 date-modified: 2026-11-01
+aliases:
+  - /posts/2024-10/most-bets-dijonai-carrington.html
+  - /posts/2024-10/top-roi-kelsey-mitchell.html
+  - /posts/2024-10/wnba-performance-timeline.html
+  - /posts/2025-10/most-bets-dijonai-carrington.html
 ---
 
 Slam Dunk Bets projects first-event props for every WNBA game, regular season and playoffs, with the same models we use for the NBA. Projections are compared to the prices at eight sportsbooks every 30 minutes, and the edges post to Discord with recommended unit sizes. Every recommended bet is graded and published. Across three WNBA seasons the record is +1,404 net units on 13,830 wagers, a 16.0% return on units staked.

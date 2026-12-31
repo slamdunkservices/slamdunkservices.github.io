@@ -1,7 +1,7 @@
 ---
 title: "NHL Prop Picks: First & Anytime Goal Scorer"
 pagetitle: "NHL Prop Picks: First & Anytime Goal Scorer"
-description: "Model-driven NHL goal scorer picks for every game: first goal scorer and anytime goal scorer, posted to Discord with unit sizes and every bet graded. New for the 2026-27 season, so the season record is still being graded and will post here once the sample is a full season."
+description: "NHL first and anytime goal scorer picks for every game, posted to Discord with unit sizes. New for 2026-27: every bet is graded and the record is building."
 image: /images/og/nhl-picks.png
 image-alt: "Slam Dunk Bets NHL picks: first and anytime goal scorer, grading in progress for the 2026-27 season"
 date-modified: 2026-10-16

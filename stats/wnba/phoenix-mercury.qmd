@@ -1,7 +1,7 @@
 ---
 title: "Phoenix Mercury First Basket Stats 2026: Who Scores First"
 pagetitle: "Phoenix Mercury First Basket Stats 2026: Who Scores First"
-description: "Who scores the first basket for the Phoenix Mercury: Alyssa Thomas led with 14 first baskets for the team in 41 starts (34%) in 2026. How often the Mercury score first at home and away, their tipoff record, and how their first baskets are scored."
+description: "Alyssa Thomas scored the Phoenix Mercury's first basket 14 times in 41 starts (34%) in 2026. Every player's rate, home and away splits, and tipoffs."
 date-modified: 2026-11-01
 image: /images/og/stats-wnba-phoenix-mercury.png
 image-alt: "Phoenix Mercury first basket stats 2026: Alyssa Thomas scored first for the team 14 times"
@@ -94,3 +94,7 @@ That depends on the price. A player who scores first for their team in 34% of st
 [Subscribe — first month free](https://whop.com/slam-dunk-bets/products/slam-dunk-bets/){.btn .btn-primary .btn-lg role="button"}
 
 Source: WNBA play-by-play and box scores, 2026. Updated November 1, 2026. See the [WNBA first basket leaders](../wnba-first-basket-leaders.qmd) for every team, or [all stats](../index.qmd).
+
+::: {.series-nav}
+**First basket stats for other WNBA teams:** [Atlanta Dream](atlanta-dream.qmd) · [Chicago Sky](chicago-sky.qmd) · [Connecticut Sun](connecticut-sun.qmd) · [Dallas Wings](dallas-wings.qmd) · [Golden State Valkyries](golden-state-valkyries.qmd) · [Indiana Fever](indiana-fever.qmd) · [Las Vegas Aces](las-vegas-aces.qmd) · [Los Angeles Sparks](los-angeles-sparks.qmd) · [Minnesota Lynx](minnesota-lynx.qmd) · [New York Liberty](new-york-liberty.qmd) · [Portland Fire](portland-fire.qmd) · [Seattle Storm](seattle-storm.qmd) · [Toronto Tempo](toronto-tempo.qmd) · [Washington Mystics](washington-mystics.qmd)
+:::

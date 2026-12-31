@@ -1,7 +1,7 @@
 ---
 title: "NFL Prop Picks: Anytime & First Touchdown Scorer"
 pagetitle: "NFL Prop Picks: Anytime & First Touchdown Scorer"
-description: "Model-driven NFL touchdown scorer picks for every game: anytime touchdown and first touchdown scorer, posted to Discord with unit sizes and every bet graded. New for the 2026 season, so the season record is still being graded and will post here once the sample is a full season."
+description: "NFL anytime and first touchdown scorer picks for every game, posted to Discord with unit sizes. New for 2026: every bet is graded and the record is building."
 image: /images/og/nfl-picks.png
 image-alt: "Slam Dunk Bets NFL picks: anytime and first touchdown scorer, grading in progress for the 2026 season"
 date-modified: 2026-10-16

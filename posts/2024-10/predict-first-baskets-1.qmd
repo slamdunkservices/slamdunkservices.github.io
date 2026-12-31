@@ -1,6 +1,8 @@
 ---
 title: "How Do You Predict First Baskets? Part 1: High Level Overview"
-author: Slam Dunk Bets
+author:
+  - name: Jim
+    url: /about.html#founder
 date: 2024-10-03
 categories: [nba, wnba, first-basket, methodology]
 draft: false
