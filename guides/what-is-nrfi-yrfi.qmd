@@ -1,7 +1,7 @@
 ---
 title: "What Do NRFI and YRFI Mean? The First-Inning Bet, Explained"
 pagetitle: "What Is NRFI? No Run First Inning Betting Explained"
-description: "NRFI means no run in the first inning and YRFI means yes run. How the MLB first-inning bet is graded, what happens when a game is delayed or shortened, what the odds usually look like, how often NRFI actually hits, and what moves the price."
+description: "NRFI means no run in the first inning; YRFI means yes run. How the bet is graded, what happens in a rain delay, typical odds and how often NRFI hits."
 date-modified: 2026-10-13
 image: /images/og/guides-what-is-nrfi-yrfi.png
 image-alt: "What do NRFI and YRFI mean"

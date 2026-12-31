@@ -1,7 +1,7 @@
 ---
 title: "NBA Prop Picks: First Basket, Team to Score First, First Assist & More"
 pagetitle: "NBA Prop Picks: First Basket, Tipoff, First Assist & More"
-description: "Model-driven NBA prop picks for every game: first basket and exact method, team to score first, win tipoff, first assist, first rebound and first three. Posted to Discord every 30 minutes with unit sizes, every bet tracked: +2,135 net units in 2025-26."
+description: "NBA prop picks for every game: first basket, team to score first, tipoff, first assist, rebound and three. Every bet tracked: +2,135 net units in 2025-26."
 image: /images/posts/nba-2025-26-recap.png
 image-alt: "Line chart of Slam Dunk Bets cumulative net units in the 2025-26 NBA season, ending near 2,135"
 date-modified: 2026-10-06

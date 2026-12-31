@@ -1,11 +1,13 @@
 ---
 title: "2026 WNBA Recap: +458 Units at 12.3% ROI"
-author: Slam Dunk Bets
+author:
+  - name: Jim
+    url: /about.html#founder
 date: 2026-10-06
 date-modified: 2026-11-01
 categories: [wnba, first-basket, roi-recap]
 draft: false
-description: "Our final 2026 WNBA results, opening night through Game 7 of the Finals: 6,718 tracked wagers returned +458 net units, a 12.3% return on units staked. Results by market, month and player, the largest wins, and what did not work."
+description: "Our 2026 WNBA season returned +458 net units (12.3% ROI) on 6,718 tracked wagers. Results by market, month and player, the largest wins and what didn't work."
 image: "/images/posts/wnba-2026-recap.png"
 image-alt: "Line chart of cumulative net units for Slam Dunk Bets in the 2026 WNBA season, rising from 0 in May 2026 to about 458 at the end of October"
 ---
@@ -129,4 +131,4 @@ Some of that overestimate is expected. We only bet when our number is higher tha
 
 These are tracked results, not a guarantee. Your results depend on which sportsbooks you can use, how quickly you place a wager after an alert, and any betting limits on your account. Past results do not predict future results.
 
-The live record for every market is in the [Slam Dunk Dashboard](../../apps.qmd), results for every season are in the [FAQ](../../faq.qmd), and the market-by-market record is on our [WNBA picks](../../wnba/index.qmd) pages. How the first-basket models work is covered in our [five-part series](../2024-10/predict-first-baskets-1.qmd). To get the alerts as they post, [subscribe](https://whop.com/slam-dunk-bets/products/slam-dunk-bets/).
+The live record for every market is in the [Slam Dunk Dashboard](../../apps.qmd), results for every season are in the [FAQ](../../faq.qmd), and the market-by-market record is on our [WNBA picks](../../wnba/index.qmd) pages. Who scored first for every team is on [WNBA first basket stats](../../stats/wnba-first-basket-leaders.qmd). How the first-basket models work is covered in our [five-part series](../2024-10/predict-first-baskets-1.qmd). To get the alerts as they post, [subscribe](https://whop.com/slam-dunk-bets/products/slam-dunk-bets/).

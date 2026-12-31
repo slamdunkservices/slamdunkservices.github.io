@@ -1,7 +1,7 @@
 ---
 title: "What Is a Home Run Prop Bet? 1+ and 2+ Home Run Odds, Explained"
 pagetitle: "Home Run Prop Bets Explained: 1+ HR Odds, Grading and Voids"
-description: "A home run prop is a bet that a specific batter hits a home run in a game. How the 1+, 2+ and 3+ markets work, what the odds look like, what happens when a player is scratched or pinch-hits, why line shopping matters most on longshots, and what actually drives the price."
+description: "A home run prop is a bet that a specific batter homers in a game. How 1+ and 2+ markets work, typical odds, scratches and voids, and what drives the price."
 date-modified: 2026-10-13
 image: /images/og/guides-what-is-a-home-run-prop-bet.png
 image-alt: "What is a home run prop bet"

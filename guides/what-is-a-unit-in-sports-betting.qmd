@@ -1,7 +1,7 @@
 ---
 title: "What Is a Unit in Sports Betting? Units, Net Units and ROI, Explained"
 pagetitle: "What Is a Unit in Sports Betting? Units, Net Units and ROI"
-description: "A unit is a bettor's standard stake, so results can be compared without dollar amounts. What a unit is worth, how net units and ROI are counted, what a realistic ROI looks like, and how Slam Dunk Bets sets its unit sizes with the Kelly criterion."
+description: "A unit is a bettor's standard stake, used to compare results without dollar amounts. What a unit is worth, how net units and ROI work, and how to size bets."
 date-modified: 2026-10-13
 image: /images/og/guides-what-is-a-unit-in-sports-betting.png
 image-alt: "What is a unit in sports betting"

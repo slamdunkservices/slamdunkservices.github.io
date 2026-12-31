@@ -1,7 +1,7 @@
 ---
 title: "MLB Prop Picks: Home Runs, NRFI & YRFI"
 pagetitle: "MLB Prop Picks: Home Runs, NRFI & YRFI"
-description: "Model-driven MLB prop picks: home runs for every batter and NRFI/YRFI for every game, from Statcast pitch models and 20,000 simulations per game, compared to 13 sportsbooks twice an hour. Launched July 2026, every bet tracked: in the 2026 season home runs returned +131 net units (4.8% ROI) and NRFI/YRFI +19 (2.9%)."
+description: "MLB home run and NRFI/YRFI picks for every game, from 20,000 simulations each. In 2026, home runs returned +131 net units (4.8% ROI) and NRFI/YRFI +19 (2.9%)."
 date-modified: 2026-10-30
 ---
 

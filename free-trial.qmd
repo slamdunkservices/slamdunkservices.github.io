@@ -1,6 +1,6 @@
 ---
 pagetitle: "Player Prop Projections and Picks for NBA, NFL & NHL"
-description: "A subscription service with machine-learning projections and picks for NBA, NFL and NHL player props, posted to Discord and refreshed every 30 minutes. First 30 days free, then $19.99 a week, $49.99 a month or $499.99 a year. 21+ only."
+description: "Machine-learning NBA, NFL and NHL prop picks on Discord. First 30 days free, then $19.99 a week, $49.99 a month or $499.99 a year. Cancel anytime. 21+ only."
 image: images/brand/og-default.png
 image-alt: "Slam Dunk Bets: machine-learning projections and picks for NBA, WNBA, MLB, NFL and NHL player props"
 page-layout: full

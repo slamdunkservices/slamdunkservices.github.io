@@ -1,7 +1,7 @@
 ---
 title: "Seattle Mariners NRFI Stats 2026: First-Inning Record by Home, Away, Month and Starter"
 pagetitle: "Seattle Mariners NRFI Stats 2026: First-Inning Record"
-description: "Seattle Mariners NRFI record in 2026: no first-inning run in 74 of 162 games (46%), 48% at home and 43% away. How often the Mariners score and allow a run in the first, month by month, and the first-inning record of every Mariners starting pitcher."
+description: "Seattle Mariners NRFI record in 2026: 74 of 162 games (46%), 48% at home and 43% away. First-inning scoring by month and every starter's record."
 date-modified: 2026-10-13
 image: /images/og/stats-mlb-seattle-mariners.png
 image-alt: "Seattle Mariners NRFI stats 2026: no first-inning run in 46% of games"
@@ -89,3 +89,7 @@ Only when the price is better than the real chance of a scoreless first, which d
 [Subscribe — first month free](https://whop.com/slam-dunk-bets/products/slam-dunk-bets/){.btn .btn-primary .btn-lg role="button"}
 
 Source: MLB Stats API line scores and probable starters, 2026 regular season. Updated October 13, 2026. See [NRFI stats for every team](../mlb-nrfi-rates.qmd) or [all stats](../index.qmd).
+
+::: {.series-nav}
+**NRFI stats for other MLB teams:** [Arizona Diamondbacks](arizona-diamondbacks.qmd) · [Athletics](athletics.qmd) · [Atlanta Braves](atlanta-braves.qmd) · [Baltimore Orioles](baltimore-orioles.qmd) · [Boston Red Sox](boston-red-sox.qmd) · [Chicago Cubs](chicago-cubs.qmd) · [Chicago White Sox](chicago-white-sox.qmd) · [Cincinnati Reds](cincinnati-reds.qmd) · [Cleveland Guardians](cleveland-guardians.qmd) · [Colorado Rockies](colorado-rockies.qmd) · [Detroit Tigers](detroit-tigers.qmd) · [Houston Astros](houston-astros.qmd) · [Kansas City Royals](kansas-city-royals.qmd) · [Los Angeles Angels](los-angeles-angels.qmd) · [Los Angeles Dodgers](los-angeles-dodgers.qmd) · [Miami Marlins](miami-marlins.qmd) · [Milwaukee Brewers](milwaukee-brewers.qmd) · [Minnesota Twins](minnesota-twins.qmd) · [New York Mets](new-york-mets.qmd) · [New York Yankees](new-york-yankees.qmd) · [Philadelphia Phillies](philadelphia-phillies.qmd) · [Pittsburgh Pirates](pittsburgh-pirates.qmd) · [San Diego Padres](san-diego-padres.qmd) · [San Francisco Giants](san-francisco-giants.qmd) · [St. Louis Cardinals](st-louis-cardinals.qmd) · [Tampa Bay Rays](tampa-bay-rays.qmd) · [Texas Rangers](texas-rangers.qmd) · [Toronto Blue Jays](toronto-blue-jays.qmd) · [Washington Nationals](washington-nationals.qmd)
+:::

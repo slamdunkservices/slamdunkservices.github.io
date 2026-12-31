@@ -1,7 +1,7 @@
 ---
 title: "What Is a First Basket Bet? How It Works and How It's Graded"
 pagetitle: "What Is a First Basket Bet? Rules, Grading and Odds"
-description: "A first basket bet is a wager on which player scores the first points or first field goal of an NBA or WNBA game. How books grade it, whether free throws count, the by-team version, typical odds, and what happens if your player doesn't start."
+description: "A first basket bet is a wager on which player scores first in an NBA or WNBA game. Whether free throws count, how it's graded, typical odds and voids."
 date-modified: 2026-10-13
 image: /images/og/guides-what-is-a-first-basket-bet.png
 image-alt: "What is a first basket bet: first field goal versus first points"

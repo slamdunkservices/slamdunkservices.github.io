@@ -1,6 +1,8 @@
 ---
 title: "How Do We Predict Home Runs? Part 3: From Projections to Edges"
-author: Slam Dunk Bets
+author:
+  - name: Jim
+    url: /about.html#founder
 date: 2026-08-03
 categories: [mlb, home-runs, methodology]
 draft: false
@@ -40,6 +42,8 @@ And finally, line shopping — the closest thing this industry has to free money
 A word about variance, because we'd rather say it up front than have you learn it the hard way: a 3-point edge on a +700 prop still loses most of the time. That is the shape of this business — many small positions on longshots, graded over months, not nights. We track every alerted play publicly, wins and losses both, and those tracked results are exactly what moved the thresholds above. No cherry-picking, no memory-holing the bad weeks.
 
 Of course, an edge you hear about after first pitch is worth exactly nothing. [Part 4](predict-home-runs-4.qmd) covers the last mile: alerts, and the app. Thanks for reading!
+
+The graded results of these edges are on the [MLB home run picks](../../mlb/home-run-picks.qmd) page, and [What is a unit in sports betting?](../../guides/what-is-a-unit-in-sports-betting.qmd) explains the sizing.
 
 ::: {.series-nav}
 **How Do We Predict Home Runs?** [Part 1: Pitch Data](predict-home-runs-1.qmd) · [Part 2: Game-State Data](predict-home-runs-2.qmd) · [Part 3: From Projections to Edges](predict-home-runs-3.qmd) · [Part 4: Alert Alert, Home Run Edition](predict-home-runs-4.qmd)

@@ -1,7 +1,7 @@
 ---
 title: "Subscribe to Slam Dunk Bets"
 pagetitle: "Subscribe: NBA, WNBA, MLB, NFL & NHL Prop Picks, First Month Free"
-description: "Daily NBA, WNBA, MLB, NFL and NHL prop picks on Discord: first baskets, home runs, NRFI/YRFI, touchdown and goal scorers, refreshed every 30 minutes with every bet tracked. $19.99 a week, $49.99 a month, or $499.99 a year, each with a 30-day free trial on Whop."
+description: "NBA, WNBA, MLB, NFL and NHL prop picks on Discord: $19.99 a week, $49.99 a month or $499.99 a year after a 30-day free trial. Cancel anytime. Every bet tracked."
 schema-offers:
   - name: "Weekly"
     price: "19.99"

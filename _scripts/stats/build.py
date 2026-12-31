@@ -78,6 +78,33 @@ def md_table(headers, rows, align=None):
     return "\n".join(out)
 
 
+def hoops_team_desc(full, player, firsts, starts, rate, season):
+    """Meta description of a basketball team page. The key number leads: search results cut at about 155 characters."""
+    return ("%s scored the %s first basket %s times in %s starts (%s) in %s. Every player's rate, home and away splits, and tipoffs."
+            % (player, poss(full), firsts, starts, rate, season))
+
+
+def mlb_team_desc(name, season, nrfi, games, rate, home, away):
+    return ("%s NRFI record in %s: %s of %s games (%s), %s at home and %s away. First-inning scoring by month and every starter's record."
+            % (name, season, nrfi, games, rate, home, away))
+
+
+def hoops_leaders_desc(league, season, player, firsts):
+    return ("%s led the %s with %s first baskets in %s. First basket stats by player and team: rate per start, who scores first, and tipoff wins."
+            % (player, league, firsts, season))
+
+
+def nrfi_leaders_desc(season, rate):
+    return ("%s of MLB games in %s had no first-inning run. NRFI rate for all 30 teams, home and away, and every regular starting pitcher's record."
+            % (rate, season))
+
+
+def team_nav(label, names, current):
+    """Links to every other team page in the league, so each page is reachable from its siblings."""
+    links = " · ".join("[%s](%s.qmd)" % (n, slugify(n)) for n in sorted(names) if n != current)
+    return "\n::: {.series-nav}\n**%s:** %s\n:::" % (label, links)
+
+
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text)
@@ -275,9 +302,7 @@ class Hoops:
         tt = teams.sort_values("scored_first", ascending=False)
 
         min_starts = 30 if self.league == "nba" else 15
-        desc = ("%s first basket stats for %s: %s led the league with %d first baskets of the game, the players who score "
-                "first most often per start, how often each team scores first and wins the tipoff, and how first baskets are "
-                "scored, from play-by-play data." % (L, cur, top["player"], top.first_game))
+        desc = hoops_leaders_desc(L, cur, top["player"], top.first_game)
         title = "%s First Basket Stats %s: Leaders, Team Rates and Tipoffs" % (L, cur)
         body = ["---", "title: %s" % yaml_str(title), "pagetitle: %s" % yaml_str("%s First Basket Stats %s: Who Scores First" % (L, cur)),
                 "description: %s" % yaml_str(desc), "date-modified: %s" % TODAY.isoformat(),
@@ -372,9 +397,7 @@ class Hoops:
         by_phase.sort(key=lambda x: order.get(x[0], 9))
 
         title = "%s First Basket Stats %s: Who Scores First" % (full, cur)
-        desc = ("Who scores the first basket for the %s: %s led with %d first baskets for the team in %d starts (%s) in %s. "
-                "How often the %s score first at home and away, their tipoff record, and how their first baskets are scored."
-                % (full, top["player"], top.first_team, top.starts, pct(top.first_team, top.starts), cur, nick))
+        desc = hoops_team_desc(full, top["player"], top.first_team, top.starts, pct(top.first_team, top.starts), cur)
         body = ["---", "title: %s" % yaml_str(title), "pagetitle: %s" % yaml_str("%s First Basket Stats %s: Who Scores First" % (nick if self.league == "nba" else full, cur)),
                 "description: %s" % yaml_str(desc), "date-modified: %s" % TODAY.isoformat(),
                 "image: /images/og/stats-%s-%s.png" % (self.league, slug),
@@ -434,6 +457,7 @@ class Hoops:
         body.append("\n[Subscribe — first month free](https://whop.com/slam-dunk-bets/products/slam-dunk-bets/){.btn .btn-primary .btn-lg role=\"button\"}\n")
         body.append("Source: %s play-by-play and box scores, %s. Updated %s. See the [%s first basket leaders](../%s-first-basket-leaders.qmd) "
                     "for every team, or [all stats](../index.qmd)." % (L, cur, TODAY.strftime("%B %-d, %Y"), L, self.league))
+        body.append(team_nav("First basket stats for other %s teams" % L, teams.name, full))
         write(OUT / self.league / ("%s.qmd" % slug), "\n".join(body) + "\n")
         card_rows.append(("stats-%s-%s" % (self.league, slug), "%s First Basket Stats %s" % (full, cur),
                           "%s: %d first baskets" % (top["player"], top.first_team),
@@ -522,7 +546,7 @@ class Baseball:
         rows = {int(t.id): dict(name=t.name, **self.team_row(t.id, cur)) for t in teams.itertuples()}
         self.leaders_page(cur, rows)
         for tid, r in rows.items():
-            self.team_page(tid, r, cur)
+            self.team_page(tid, r, cur, [x["name"] for x in rows.values()])
 
     def leaders_page(self, cur, rows):
         g = self.games[self.games.season == cur]
@@ -534,9 +558,7 @@ class Baseball:
         months = g.groupby(g.date.dt.month).agg(games=("nrfi", "size"), nrfi=("nrfi", "sum"))
         months.index = [dt.date(2000, m, 1).strftime("%B") for m in months.index]
         best = t.iloc[0]; worst = t.iloc[-1]
-        desc = ("MLB NRFI stats for %d: the league scored no first-inning run in %s of games. NRFI rate for all 30 teams, home and away, "
-                "first-inning scoring and runs allowed, and every starting pitcher's scoreless-first-inning record, from the official line scores."
-                % (cur, league_rate))
+        desc = nrfi_leaders_desc(cur, league_rate)
         title = "MLB NRFI Stats %d: First-Inning Scoring by Team and Starting Pitcher" % cur
         body = ["---", "title: %s" % yaml_str(title), "pagetitle: %s" % yaml_str("MLB NRFI Stats %d: Team and Pitcher First-Inning Rates" % cur),
                 "description: %s" % yaml_str(desc), "date-modified: %s" % TODAY.isoformat(),
@@ -598,7 +620,7 @@ class Baseball:
         card_rows.append(("stats-mlb-nrfi-rates", "MLB NRFI Stats %d" % cur, "NRFI in %s of games" % league_rate,
                           "Every team, home and away, and every starting pitcher", "From official line scores · Updated %s" % TODAY.strftime("%b %-d, %Y")))
 
-    def team_page(self, tid, r, cur):
+    def team_page(self, tid, r, cur, names):
         name = r["name"]; nick = nickname(name); slug = slugify(name)
         g = self.team_games(tid, cur)
         months = g.groupby(g.date.dt.month).agg(games=("nrfi", "size"), nrfi=("nrfi", "sum"), scored=("scored", lambda x: int((x > 0).sum())), allowed=("allowed", lambda x: int((x > 0).sum())))
@@ -611,9 +633,7 @@ class Baseball:
             if h["games"]:
                 hist.append((s, h["games"], h["nrfi"], pct(h["nrfi"], h["games"]), pct(h["scored"], h["games"]), pct(h["allowed"], h["games"])))
         title = "%s NRFI Stats %d: First-Inning Record by Home, Away, Month and Starter" % (name, cur)
-        desc = ("%s NRFI record in %d: no first-inning run in %d of %d games (%s), %s at home and %s away. How often the %s score and allow a run "
-                "in the first, month by month, and the first-inning record of every %s starting pitcher." % (
-                    name, cur, r["nrfi"], r["games"], pct(r["nrfi"], r["games"]), pct(r["home_nrfi"], r["home_games"]), pct(r["away_nrfi"], r["away_games"]), nick, nick))
+        desc = mlb_team_desc(name, cur, r["nrfi"], r["games"], pct(r["nrfi"], r["games"]), pct(r["home_nrfi"], r["home_games"]), pct(r["away_nrfi"], r["away_games"]))
         body = ["---", "title: %s" % yaml_str(title), "pagetitle: %s" % yaml_str("%s NRFI Stats %d: First-Inning Record" % (name, cur)),
                 "description: %s" % yaml_str(desc), "date-modified: %s" % TODAY.isoformat(),
                 "image: /images/og/stats-mlb-%s.png" % slug,
@@ -662,6 +682,7 @@ class Baseball:
         body.append("\n[Subscribe — first month free](https://whop.com/slam-dunk-bets/products/slam-dunk-bets/){.btn .btn-primary .btn-lg role=\"button\"}\n")
         body.append("Source: MLB Stats API line scores and probable starters, %d regular season. Updated %s. See [NRFI stats for every team](../mlb-nrfi-rates.qmd) "
                     "or [all stats](../index.qmd)." % (cur, TODAY.strftime("%B %-d, %Y")))
+        body.append(team_nav("NRFI stats for other MLB teams", names, name))
         write(OUT / "mlb" / ("%s.qmd" % slug), "\n".join(body) + "\n")
         card_rows.append(("stats-mlb-%s" % slug, "%s NRFI Stats %d" % (name, cur), "NRFI %d-%d (%s)" % (r["nrfi"], r["games"] - r["nrfi"], pct(r["nrfi"], r["games"])),
                           "Home %s · Away %s · every starter's first-inning record" % (pct(r["home_nrfi"], r["home_games"]), pct(r["away_nrfi"], r["away_games"])),

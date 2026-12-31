@@ -1,10 +1,12 @@
 ---
 title: "2026 MLB Recap: +128 Units at 2.4% ROI"
-author: Slam Dunk Bets
+author:
+  - name: Jim
+    url: /about.html#founder
 date: 2026-10-30
 categories: [mlb, home-runs, roi-recap]
 draft: false
-description: "Our first MLB season, from the July 16 launch through the World Series: 5,293 tracked plays returned +128 net units, a 2.4% return on units staked. Home runs made +131 and NRFI/YRFI +19. Results by market, month, sportsbook and player."
+description: "Our first MLB season returned +128 net units (2.4% ROI) on 5,293 tracked plays: home runs +131, NRFI/YRFI +19. Results by market, month, book and player."
 image: "/images/posts/mlb-2026-recap.png"
 image-alt: "Line chart of cumulative net units for Slam Dunk Bets in the 2026 MLB season, from the July 16 launch to the end of the World Series, ending near 128"
 ---
@@ -129,4 +131,4 @@ Our projections were too high by about 3.6% of plays, a larger overestimate than
 
 These are tracked results, not a guarantee. Your results depend on which sportsbooks you can use, how quickly you place a wager after an alert, and any betting limits on your account. Past results do not predict future results.
 
-The live record for every market is in the [Slam Dunk Dashboard](../../apps.qmd), results for every season are in the [FAQ](../../faq.qmd), and the market-by-market record is on our [MLB picks](../../mlb/index.qmd) pages. How the models work is covered in our four-part series, starting with [Part 1: Pitch Data](../2026-08/predict-home-runs-1.qmd). To get the alerts as they post, [subscribe](https://whop.com/slam-dunk-bets/products/slam-dunk-bets/).
+The live record for every market is in the [Slam Dunk Dashboard](../../apps.qmd), results for every season are in the [FAQ](../../faq.qmd), and the market-by-market record is on our [MLB picks](../../mlb/index.qmd) pages. First-inning records for every team and starter are on [MLB NRFI stats](../../stats/mlb-nrfi-rates.qmd). How the models work is covered in our four-part series, starting with [Part 1: Pitch Data](../2026-08/predict-home-runs-1.qmd). To get the alerts as they post, [subscribe](https://whop.com/slam-dunk-bets/products/slam-dunk-bets/).

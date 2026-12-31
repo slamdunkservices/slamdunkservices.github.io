@@ -1,7 +1,7 @@
 ---
 title: "FAQ"
 pagetitle: "FAQ: Props, Pricing, ROI and Methods"
-description: "Who we are, what Slam Dunk Bets costs, which NBA, WNBA, MLB, NFL and NHL props we project, how we track ROI (8,000+ net units since 2021-22), whether it's legal where you live, where the data comes from, and how the models work."
+description: "What Slam Dunk Bets costs, which props we project, our ROI by season (8,000+ net units since 2021-22), where the data comes from and how the models work."
 date-modified: 2026-11-01
 image: /images/og/faq.png
 image-alt: "Slam Dunk Bets FAQ: 8,000+ net units since 2021-22; pricing, markets, ROI by season, data and models"

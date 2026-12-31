@@ -17,6 +17,8 @@ listing:
     description: "How we predict first baskets and home runs, season ROI recaps, and prop betting strategy for NBA, WNBA and MLB."
     image: /images/brand/og-default.png
     language: en-US
+aliases:
+  - /blog.html
 ---
 
 How the models work, how the seasons went, and how to bet what we project. Subscribe to the [RSS feed](articles.xml) to get new posts.

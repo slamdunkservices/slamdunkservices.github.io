@@ -1,7 +1,7 @@
 ---
 title: "MLB NRFI Stats 2026: First-Inning Scoring by Team and Starting Pitcher"
 pagetitle: "MLB NRFI Stats 2026: Team and Pitcher First-Inning Rates"
-description: "MLB NRFI stats for 2026: the league scored no first-inning run in 49.4% of games. NRFI rate for all 30 teams, home and away, first-inning scoring and runs allowed, and every starting pitcher's scoreless-first-inning record, from the official line scores."
+description: "49.4% of MLB games in 2026 had no first-inning run. NRFI rate for all 30 teams, home and away, and every regular starting pitcher's record."
 date-modified: 2026-10-13
 image: /images/og/stats-mlb-nrfi-rates.png
 image-alt: "MLB NRFI stats 2026: no run in the first inning in 49.4% of games"

@@ -1,7 +1,7 @@
 ---
 title: "First Basket Exact Method, Explained: Player Plus How They Score"
 pagetitle: "First Basket Exact Method: Rules, Grading and Why the Odds Are Long"
-description: "First basket exact method is a bet on which player scores the first basket and how: two-pointer, three-pointer or free throw. How books grade and-ones and free throws, what the odds look like, and why a market that loses most of the time can still be profitable."
+description: "A first basket exact method bet picks which player scores first and how. How books grade and-ones and free throws, and why the odds are so long."
 date-modified: 2026-10-13
 image: /images/og/guides-first-basket-exact-method.png
 image-alt: "First basket exact method explained"

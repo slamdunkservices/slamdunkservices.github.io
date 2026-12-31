@@ -1,7 +1,7 @@
 ---
 title: "NBA Team to Score First & Win Tipoff Picks"
 pagetitle: "NBA Team to Score First & Win Tipoff Picks"
-description: "Picks for NBA team to score first, team to score first exact method, and win tipoff, from our jump-ball and first-possession models, for every game. Tracked by season: +142 net units (7.2% ROI) in 2025-26 across 2,393 wagers."
+description: "NBA team to score first and win tipoff picks for every game, from our jump-ball models: +142 net units (7.2% ROI) on 2,393 wagers in 2025-26."
 date-modified: 2026-10-06
 image: /images/og/nba-team-to-score-first-picks.png
 image-alt: "Slam Dunk Bets NBA team to score first and win tipoff picks: +142 units, 7.2% ROI over 2,393 tracked wagers in 2025-26"
